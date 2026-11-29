@@ -1,0 +1,1 @@
+Put your photo here with the name photo.jpg (or upload it from admin.html).
