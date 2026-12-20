@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  try { if (sessionStorage.getItem('booted') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('booted'); } catch (e) {}
+</script>
 <style>
 :root{
   --bg:#05070d; --line:rgba(120,200,255,.14);
@@ -17,13 +20,26 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:radial-gradient(ellipse at 75% 20%,#0d1a2c 0%,var(--bg) 55%) fixed,var(--bg);color:var(--text);font-family:var(--display);line-height:1.6;overflow-x:hidden}
+body.locked{overflow:hidden}
 ::selection{background:var(--copper);color:#140b02}
 a{color:inherit}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;opacity:0;transition:opacity 1.4s ease}
 .webgl-ready #scene{opacity:1}
-.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 65% 45%,transparent 35%,rgba(5,7,13,.8) 90%)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 65% 45%,transparent 30%,rgba(5,7,13,.85) 85%)}
 .scrim{position:fixed;inset:0;z-index:1;pointer-events:none;background:var(--bg);opacity:0}
-nav,main,footer{position:relative;z-index:2}
+main,footer{position:relative;z-index:2}
+
+/* ---------- LOADING SCREEN ---------- */
+.boot{position:fixed;inset:0;z-index:100;background:#020306;display:grid;place-items:center;font-family:var(--mono);transition:opacity .6s,visibility .6s}
+.boot.done{opacity:0;visibility:hidden}
+html.booted .boot{display:none}
+.boot-box{width:min(580px,88vw)}
+.boot-log{font-size:.85rem;color:#9fb0c4;min-height:190px;white-space:pre-wrap}
+.boot-log .hl{color:var(--copper2)} .boot-log .ok{color:var(--green)}
+.boot-bar{height:3px;margin-top:18px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--copper));box-shadow:0 0 12px var(--cyan);transition:width .2s}
+.boot-skip{margin-top:14px;background:none;border:0;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer}
+.boot-skip:hover{color:var(--cyan)}
 
 /* ---------- NAV ---------- */
 nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:20px 5vw;transition:background .3s,padding .3s,border-color .3s;border-bottom:1px solid transparent}
@@ -32,14 +48,14 @@ nav.scrolled{background:rgba(5,7,13,.72);backdrop-filter:blur(14px);-webkit-back
 .logo b{color:var(--cyan)}
 .cur{animation:blink 1s steps(1) infinite;color:var(--cyan)}
 @keyframes blink{50%{opacity:0}}
-nav ul{display:flex;gap:28px;list-style:none}
+nav ul{display:flex;gap:26px;list-style:none}
 nav ul a{color:var(--muted);text-decoration:none;font-size:.92rem;letter-spacing:.04em;position:relative;transition:color .2s}
 nav ul a::after{content:'';position:absolute;left:0;bottom:-5px;height:1px;width:0;background:var(--cyan);transition:width .25s}
 nav ul a:hover,nav ul a.on{color:var(--text)}
 nav ul a:hover::after,nav ul a.on::after{width:100%}
 
 /* ---------- HERO ---------- */
-.hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px 5vw 90px;perspective:1200px}
+.hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px 5vw 80px;perspective:1200px;position:relative}
 .hero-inner{max-width:640px;transform-style:preserve-3d;transform:rotateY(calc(var(--hx,0)*6deg)) rotateX(calc(var(--hy,0)*-6deg));transition:transform .25s ease-out}
 .eyebrow{font-family:var(--mono);color:var(--cyan);font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
 .eyebrow::before{content:'';width:30px;height:1px;background:var(--cyan)}
@@ -53,9 +69,10 @@ nav ul a:hover::after,nav ul a.on::after{width:100%}
 .caret{display:inline-block;width:9px;height:1.05em;background:var(--green);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
 .cta{display:flex;gap:16px;flex-wrap:wrap;transform:translateZ(40px)}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:12px;font:600 1rem var(--display);text-decoration:none;cursor:pointer;border:0;transition:transform .15s,box-shadow .15s,border-color .2s,color .2s}
+.btn.sm{padding:10px 16px;font-size:.88rem}
 .btn.primary{background:linear-gradient(180deg,#f8c784,#e39a3e);color:#1a1004;box-shadow:0 6px 0 #8a5416,0 16px 32px -8px rgba(233,165,75,.55)}
 .btn.primary:hover{transform:translateY(-2px);box-shadow:0 8px 0 #8a5416,0 22px 40px -8px rgba(233,165,75,.75)}
-.btn.primary:active{transform:translateY(5px);box-shadow:0 1px 0 #8a5416,0 8px 18px -8px rgba(233,165,75,.5)}
+.btn.primary:active{transform:translateY(5px);box-shadow:0 1px 0 #8a5416}
 .btn.ghost{color:var(--text);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
 .stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:46px;transform:translateZ(20px)}
@@ -74,13 +91,9 @@ section{padding:120px 5vw;scroll-margin-top:60px}
 .sec-head h2,.contact-card h2{font-size:clamp(2.2rem,5vw,3.7rem);line-height:1.06;letter-spacing:-.025em;margin-top:10px;font-weight:700}
 h2 em{font-style:normal;color:var(--copper2)}
 .sub{font-size:1.3rem;margin:80px 0 8px;font-weight:600}
-.sub-note{color:var(--muted);margin-bottom:34px}
-
-/* reveal on scroll */
+.sub-note{color:var(--muted);margin-top:10px;margin-bottom:34px}
 .reveal{opacity:0;transform:perspective(1200px) translateY(56px) rotateX(-16deg);transform-origin:50% 100%;transition:opacity .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
 .reveal.in{opacity:1;transform:none}
-
-/* tilt cards */
 .card{position:relative;height:100%;padding:30px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(155deg,rgba(24,35,56,.9),rgba(8,12,21,.94))}
 .tilt{transform-style:preserve-3d;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
 .tilt.active{transition:transform .08s linear,box-shadow .3s,border-color .3s}
@@ -95,8 +108,6 @@ h2 em{font-style:normal;color:var(--copper2)}
 .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .pill{font-family:var(--mono);font-size:.78rem;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(77,227,255,.06);color:#bfe9f5}
 .pill.cu{background:rgba(233,165,75,.08);border-color:rgba(233,165,75,.3);color:var(--copper2)}
-
-/* CSS 3D chip */
 .ic-stage{position:relative;display:grid;place-items:center;min-height:400px;perspective:1100px}
 .ic-float{transform-style:preserve-3d;animation:float 6s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-18px)}}
@@ -118,10 +129,6 @@ h2 em{font-style:normal;color:var(--copper2)}
 .ic .pe{left:100%} .ic .pw{right:100%}
 .ic-shadow{position:absolute;bottom:52px;width:280px;height:70px;border-radius:50%;background:radial-gradient(ellipse,rgba(77,227,255,.38),transparent 70%);filter:blur(12px);animation:shadow 6s ease-in-out infinite}
 @keyframes shadow{50%{transform:scale(.85);opacity:.6}}
-.photo-card{width:300px;border-radius:22px;padding:10px;overflow:hidden}
-.photo-card img{width:100%;display:block;border-radius:14px;transform:translateZ(40px)}
-
-/* workflow */
 .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;perspective:1400px}
 .step{position:relative;padding:22px 18px 26px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(24,36,58,.92),rgba(9,13,23,.94));transform:rotateY(-24deg) rotateX(10deg);transform-origin:left center;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
 .step:hover{transform:translateY(-8px) translateZ(40px);border-color:var(--copper);box-shadow:0 24px 40px -18px rgba(233,165,75,.45)}
@@ -153,6 +160,53 @@ h2 em{font-style:normal;color:var(--copper2)}
 .proj:hover .sig{opacity:1;animation:sig 1.3s linear infinite}
 @keyframes sig{to{stroke-dashoffset:0}}
 
+/* ---------- TOOLS ---------- */
+.bench{max-width:1040px;margin:0 auto;border-radius:22px;border:1px solid var(--line);background:linear-gradient(155deg,rgba(24,35,56,.95),rgba(8,12,21,.97));box-shadow:0 50px 90px -40px rgba(0,0,0,.9),0 0 60px -30px rgba(77,227,255,.35);transform:perspective(1600px) rotateX(6deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.bench:hover,.bench:focus-within{transform:none}
+.tabs{display:flex;gap:6px;padding:14px 14px 0;overflow-x:auto;border-bottom:1px solid var(--line);background:rgba(0,0,0,.25)}
+.tab{flex:none;display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px 12px 0 0;border:1px solid transparent;border-bottom:0;background:none;color:var(--muted);font:500 .9rem var(--display);cursor:pointer;transition:color .2s,background .2s}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);background:rgba(255,255,255,.05);border-color:var(--line);box-shadow:inset 0 2px 0 var(--cyan)}
+.tab b{font:600 .7rem var(--mono);color:var(--cyan)}
+.panel{padding:30px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font:400 .72rem var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.inp{display:flex;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#060a13;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.inp:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(77,227,255,.12)}
+.inp.bad{border-color:#ff7b7b}
+.inp input,.inp select{flex:1;min-width:0;padding:11px 12px;background:none;border:0;color:var(--text);font:500 .98rem var(--mono);outline:none}
+.inp select{cursor:pointer}
+.inp select option{background:#0b111d;color:var(--text)}
+.inp .u{padding:0 12px;color:var(--muted);font:500 .85rem var(--mono)}
+.lcd{border-radius:16px;padding:20px 22px;background:linear-gradient(180deg,#07130e,#040a07);border:1px solid rgba(46,229,157,.25);box-shadow:inset 0 2px 18px rgba(0,0,0,.8),0 0 30px -12px rgba(46,229,157,.35)}
+.lcd .lbl{font:400 .7rem var(--mono);letter-spacing:.16em;color:rgba(46,229,157,.6)}
+.lcd .big{font:600 clamp(1.6rem,3.6vw,2.4rem) var(--mono);color:var(--green);text-shadow:0 0 14px rgba(46,229,157,.55);line-height:1.2;margin:4px 0 12px;word-break:break-word}
+.lcd .rows{display:grid;gap:6px;font:400 .86rem var(--mono);color:#a6f5d2}
+.lcd .rows div{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed rgba(46,229,157,.15);padding-top:6px}
+.lcd .rows span{color:rgba(166,245,210,.6)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{padding:8px 14px;background:none;border:0;color:var(--muted);font:500 .85rem var(--mono);cursor:pointer}
+.seg button.on{background:rgba(77,227,255,.12);color:var(--cyan)}
+.res-svg{width:100%;max-width:480px;display:block;margin:6px auto 22px;filter:drop-shadow(0 18px 16px rgba(0,0,0,.6));transform:perspective(800px) rotateX(16deg);transition:transform .5s}
+.res-svg:hover{transform:perspective(800px) rotateX(0) scale(1.03)}
+.bands{display:grid;gap:10px}
+.band{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:10px}
+.band i{width:24px;height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 -5px 6px rgba(0,0,0,.35)}
+.mini{display:flex;gap:8px;margin-top:16px}
+.mini .inp{flex:1}
+.note{font:400 .78rem var(--mono);color:#ffb08a;min-height:1.2em;margin-top:10px}
+.formula{margin-top:16px;font:400 .8rem var(--mono);color:var(--muted);line-height:1.9}
+.formula b{color:var(--green)}
+.list{display:grid;gap:10px;margin-bottom:14px}
+.list .row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center}
+.list .row b{font:600 .8rem var(--mono);color:var(--cyan)}
+.x{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer}
+.x:hover{color:#ff7b7b;border-color:#ff7b7b}
+.schem{width:100%;max-width:250px;display:block;margin:22px auto 0;color:var(--copper)}
+.schem text{font:500 12px var(--mono);fill:var(--text)}
+.schem .dim{fill:var(--muted)} .schem .hl{fill:var(--green)}
+
 /* journey */
 .timeline{position:relative;max-width:840px;margin:0 auto;padding-left:46px}
 .timeline::before{content:'';position:absolute;left:13px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--cyan),var(--copper) 70%,transparent);box-shadow:0 0 12px rgba(77,227,255,.5)}
@@ -178,7 +232,6 @@ h2 em{font-style:normal;color:var(--copper2)}
 .c-item small{display:block;font:400 .68rem var(--mono);letter-spacing:.16em;color:var(--muted)}
 .c-item b{display:block;font-weight:500;font-size:.95rem;word-break:break-all}
 .contact-actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:34px}
-
 footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,.6)}
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
 .foot .mono{font-family:var(--mono)}
@@ -186,32 +239,29 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
 .foot a:hover{color:var(--cyan)}
 
 /* responsive */
-@media (max-width:980px){
-  .about-grid{grid-template-columns:1fr}
-  .flow{grid-template-columns:repeat(3,1fr)}
-  .grid3{grid-template-columns:1fr}
-}
-@media (max-width:860px){
-  .hero{align-items:flex-start;padding-top:120px}
-  .hero-inner{transform:none}
-}
-@media (max-width:620px){
-  nav ul{gap:14px} nav ul a{font-size:.78rem} .logo .full{display:none}
-  nav ul li.hide-sm{display:none}
-  section{padding:90px 6vw}
-  .flow{grid-template-columns:repeat(2,1fr)}
-  .step{transform:none}
-  .contact-card{padding:36px 22px}
-  .stat{min-width:0;flex:1}
+@media (max-width:980px){.about-grid{grid-template-columns:1fr}.flow{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr}}
+@media (max-width:860px){.hero{align-items:flex-start;padding-top:120px}.hero-inner{transform:none}.tool-grid{grid-template-columns:1fr}.bench{transform:none}.panel{padding:22px}}
+@media (max-width:640px){
+  nav ul{gap:14px} nav ul a{font-size:.78rem} .logo .full{display:none} nav ul li.hide-sm{display:none}
+  section{padding:90px 6vw}.flow{grid-template-columns:repeat(2,1fr)}.step{transform:none}
+  .contact-card{padding:36px 22px}.stat{min-width:0;flex:1}
 }
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
   .ic,.ic-float,.ic-shadow,.contact-card::before{animation:none}
-  .ic{transform:rotateX(60deg) rotateZ(35deg)}
 }
 </style>
 </head>
-<body id="top">
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="boot" class="boot" aria-hidden="true">
+  <div class="boot-box">
+    <div class="boot-log" id="boot-log"></div>
+    <div class="boot-bar"><i id="boot-fill"></i></div>
+    <button class="boot-skip" id="boot-skip" type="button">Skip intro ›</button>
+  </div>
+</div>
 
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="vignette"></div>
@@ -221,16 +271,16 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   <a class="logo" href="#top"><b>&gt;_</b> <span class="full">SANTOSH</span><span class="cur">_</span></a>
   <ul>
     <li class="hide-sm"><a href="#about">About</a></li>
-    <li><a href="#skills">Skills</a></li>
+    <li class="hide-sm"><a href="#skills">Skills</a></li>
     <li><a href="#projects">Projects</a></li>
+    <li><a href="#tools">Tools</a></li>
     <li><a href="#journey">Journey</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 </nav>
 
 <main>
-  <!-- HERO -->
-  <header class="hero" id="hero">
+  <header class="hero" id="top">
     <div class="hero-inner">
       <div class="eyebrow">Hardware · PCB · Production</div>
       <h1 id="h-name"></h1>
@@ -238,70 +288,75 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
       <p class="term"><span class="prompt">santosh@lab:~$</span> <span id="term-text"></span><span class="caret"></span></p>
       <div class="cta">
         <a class="btn primary" href="#projects">View projects →</a>
-        <a class="btn ghost" href="#contact">Get in touch</a>
+        <a class="btn ghost" href="#tools">Open tools</a>
       </div>
       <div class="stats" id="stats"></div>
     </div>
     <div class="scroll-hint" aria-hidden="true"></div>
   </header>
 
-  <!-- ABOUT -->
-  <section id="about">
-    <div class="wrap">
-      <div class="sec-head reveal"><span class="idx">01 / ABOUT</span><h2>From <em>component</em> to <em>production line</em>.</h2></div>
-      <div class="about-grid">
-        <div class="reveal"><div class="tilt card about-card" data-max="5"><div class="z1" id="about-text"></div><div class="meta z1" id="about-meta"></div></div></div>
-        <div class="ic-stage reveal" id="ic-stage" style="--d:150ms">
-          <div class="ic-shadow"></div>
-          <div class="ic-float"><div class="ic">
-            <div class="pins pe"></div><div class="pins pw"></div><div class="pins ps"></div><div class="pins pn"></div>
-            <div class="f s"></div><div class="f n"></div><div class="f e"></div><div class="f w"></div>
-            <div class="f top"><span class="dot"></span><b id="ic-initials">SS</b><small>EHW-0220</small></div>
-          </div></div>
-        </div>
+  <section id="about"><div class="wrap">
+    <div class="sec-head reveal"><span class="idx">01 / ABOUT</span><h2>From <em>component</em> to <em>production line</em>.</h2></div>
+    <div class="about-grid">
+      <div class="reveal"><div class="tilt card about-card" data-max="5"><div class="z1" id="about-text"></div><div class="meta z1" id="about-meta"></div></div></div>
+      <div class="ic-stage reveal" style="--d:150ms">
+        <div class="ic-shadow"></div>
+        <div class="ic-float"><div class="ic">
+          <div class="pins pe"></div><div class="pins pw"></div><div class="pins ps"></div><div class="pins pn"></div>
+          <div class="f s"></div><div class="f n"></div><div class="f e"></div><div class="f w"></div>
+          <div class="f top"><span class="dot"></span><b id="ic-initials">SS</b><small>EHW-0220</small></div>
+        </div></div>
       </div>
-      <h3 class="sub reveal">How I take a board to market</h3>
-      <p class="sub-note reveal">Every step, in house: one engineer from the first part pick to the production line.</p>
-      <div class="flow reveal" id="flow"></div>
     </div>
-  </section>
+    <h3 class="sub reveal">How I take a board to market</h3>
+    <p class="sub-note reveal">Every step, in house: one engineer from the first part pick to the production line.</p>
+    <div class="flow reveal" id="flow"></div>
+  </div></section>
 
-  <!-- SKILLS -->
-  <section id="skills">
-    <div class="wrap">
-      <div class="sec-head reveal"><span class="idx">02 / SKILLS</span><h2>The <em>toolbench</em>.</h2></div>
-      <div class="grid3" id="skills-grid"></div>
-    </div>
-  </section>
+  <section id="skills"><div class="wrap">
+    <div class="sec-head reveal"><span class="idx">02 / SKILLS</span><h2>The <em>toolbench</em>.</h2></div>
+    <div class="grid3" id="skills-grid"></div>
+  </div></section>
 
-  <!-- PROJECTS -->
-  <section id="projects">
-    <div class="wrap">
-      <div class="sec-head reveal"><span class="idx">03 / PROJECTS</span><h2>Boards that <em>shipped</em>.</h2></div>
-      <div class="proj-grid" id="proj-grid"></div>
-    </div>
-  </section>
+  <section id="projects"><div class="wrap">
+    <div class="sec-head reveal"><span class="idx">03 / PROJECTS</span><h2>Boards that <em>shipped</em>.</h2></div>
+    <div class="proj-grid" id="proj-grid"></div>
+  </div></section>
 
-  <!-- JOURNEY -->
-  <section id="journey">
-    <div class="wrap">
-      <div class="sec-head reveal"><span class="idx">04 / JOURNEY</span><h2>The <em>signal path</em> so far.</h2></div>
-      <div class="timeline" id="timeline"></div>
-    </div>
-  </section>
+  <!-- TOOLS -->
+  <section id="tools"><div class="wrap">
+    <div class="sec-head reveal"><span class="idx">04 / TOOLS</span><h2>Bench <em>calculators</em>.</h2>
+      <p class="sub-note">The quick maths I use on every board. Values accept 4.7k, 4k7, 2R2, 100n, 2u2, 10m (milli) and 10M (mega).</p></div>
+    <div class="reveal"><div class="bench">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="cc" type="button" role="tab"><b>01</b>Resistor color code</button>
+        <button class="tab" data-tab="vd" type="button" role="tab"><b>02</b>Voltage divider</button>
+        <button class="tab" data-tab="spR" type="button" role="tab"><b>03</b>Resistor series / parallel</button>
+        <button class="tab" data-tab="spL" type="button" role="tab"><b>04</b>Inductor series / parallel</button>
+        <button class="tab" data-tab="spC" type="button" role="tab"><b>05</b>Capacitor series / parallel</button>
+      </div>
+      <div class="panel" id="tool-cc"></div>
+      <div class="panel" id="tool-vd" hidden></div>
+      <div class="panel" id="tool-spR" hidden></div>
+      <div class="panel" id="tool-spL" hidden></div>
+      <div class="panel" id="tool-spC" hidden></div>
+    </div></div>
+  </div></section>
 
-  <!-- CONTACT -->
-  <section id="contact">
-    <div class="wrap">
-      <div class="reveal"><div class="tilt card contact-card" data-max="3">
-        <span class="idx z1">05 / CONTACT</span>
-        <h2 class="z2">Have a board that needs to <em>ship</em>?</h2>
-        <p class="z1">Questions about a design, a role, or a product idea: reach out and let's talk hardware.</p>
-        <div class="contact-grid z1" id="contact-links"></div>
-        <div class="contact-actions z1" id="contact-actions"></div>
-      </div></div>
-    </div>
-  </section>
+  <section id="journey"><div class="wrap">
+    <div class="sec-head reveal"><span class="idx">05 / JOURNEY</span><h2>The <em>signal path</em> so far.</h2></div>
+    <div class="timeline" id="timeline"></div>
+  </div></section>
+
+  <section id="contact"><div class="wrap">
+    <div class="reveal"><div class="tilt card contact-card" data-max="3">
+      <span class="idx z1">06 / CONTACT</span>
+      <h2 class="z2">Have a board that needs to <em>ship</em>?</h2>
+      <p class="z1">Questions about a design, a role, or a product idea: reach out and let's talk hardware.</p>
+      <div class="contact-grid z1" id="contact-links"></div>
+      <div class="contact-actions z1" id="contact-actions"></div>
+    </div></div>
+  </div></section>
 </main>
 
 <footer><div class="wrap foot">
@@ -313,28 +368,63 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
 <script src="data.js"></script>
 <script>
 (function () {
+  'use strict';
   const P = window.PORTFOLIO || { name: 'Santosh Swain', title: 'Embedded Hardware Engineer' };
-  const $ = s => document.querySelector(s);
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const list = v => Array.isArray(v) ? v : (v ? String(v).split(',').map(s => s.trim()).filter(Boolean) : []);
   const pretty = u => String(u).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  const pad = n => String(n).padStart(2, '0');
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const projects = P.projects || [];
 
-  /* HERO */
+  /* ---------- LOADING SCREEN ---------- */
+  (function boot() {
+    const el = $('#boot'); if (!el) return;
+    if (document.documentElement.classList.contains('booted')) { el.remove(); return; }
+    try { sessionStorage.setItem('booted', '1'); } catch (e) {}
+    document.body.classList.add('locked');
+    const log = $('#boot-log'), fill = $('#boot-fill');
+    const L = [
+      ['hl', String(P.name || 'SANTOSH').toUpperCase() + ' // HW-BIOS v26.12', false],
+      ['', 'PWR   3V3 / 5V0 rails stable ........', true],
+      ['', 'CLK   crystal locked @ 16.000 MHz ...', true],
+      ['', 'LOAD  schematics + netlists .........', true],
+      ['', 'LOAD  ' + projects.length + ' production boards .........', true],
+      ['', 'DRC   0 errors · 0 warnings .........', true],
+      ['hl', '> launching portfolio', false]
+    ];
+    let i = 0, done = false;
+    const finish = () => {
+      if (done) return; done = true; fill.style.width = '100%';
+      setTimeout(() => { el.classList.add('done'); document.body.classList.remove('locked'); setTimeout(() => el.remove(), 700); }, 220);
+    };
+    (function next() {
+      if (done) return;
+      if (i >= L.length) { setTimeout(finish, 380); return; }
+      const row = L[i++], d = document.createElement('div');
+      if (row[0]) d.className = row[0];
+      d.innerHTML = esc(row[1]) + (row[2] ? ' <span class="ok">[ OK ]</span>' : '');
+      log.appendChild(d); fill.style.width = (i / L.length * 100) + '%';
+      setTimeout(next, 240);
+    })();
+    $('#boot-skip').addEventListener('click', finish);
+    addEventListener('keydown', finish, { once: true });
+  })();
+
+  /* ---------- HERO ---------- */
   const parts = String(P.name || '').trim().split(/\s+/);
   const first = parts.shift() || '', last = parts.join(' ');
-  $('#h-name').innerHTML = `<span class="h3d">${esc(first)}</span>${last ? `<span class="h3d alt">${esc(last)}</span>` : ''}`;
-  $('#h-role').innerHTML = `${esc(P.title)}${P.company ? ` at <strong>${esc(P.company)}</strong>` : ''}${P.location ? ` · ${esc(P.location)}` : ''}`;
-  if (P.name && P.title) document.title = `${P.name} — ${P.title}`;
+  $('#h-name').innerHTML = '<span class="h3d">' + esc(first) + '</span>' + (last ? '<span class="h3d alt">' + esc(last) + '</span>' : '');
+  $('#h-role').innerHTML = esc(P.title) + (P.company ? ' at <strong>' + esc(P.company) + '</strong>' : '') + (P.location ? ' · ' + esc(P.location) : '');
+  if (P.name && P.title) document.title = P.name + ' — ' + P.title;
   $('#ic-initials').textContent = (first[0] || 'S') + (last[0] || first[1] || 'S');
   $('#f-name').textContent = P.name || '';
   $('#yr').textContent = new Date().getFullYear();
+  $('#stats').innerHTML = (P.stats || []).map(s => '<div class="stat"><div class="num" data-v="' + esc(s.value) + '">' + esc(s.value) + '</div><div class="lbl">' + esc(s.label) + '</div></div>').join('');
 
-  $('#stats').innerHTML = (P.stats || []).map(s =>
-    `<div class="stat"><div class="num" data-v="${esc(s.value)}">${esc(s.value)}</div><div class="lbl">${esc(s.label)}</div></div>`).join('');
-
-  /* typing terminal */
   const steps = (P.workflow && P.workflow.length) ? P.workflow : ['Component selection', 'Schematic', 'PCB layout', 'Testing', 'Production'];
   const term = $('#term-text');
   if (reduce) term.textContent = steps.join(' → ');
@@ -342,60 +432,46 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
     let si = 0, ci = 0, del = false;
     (function type() {
       const s = String(steps[si]);
-      if (!del) { ci++; term.textContent = s.slice(0, ci); if (ci >= s.length) { del = true; return setTimeout(type, 1600); } }
+      if (!del) { ci++; term.textContent = s.slice(0, ci); if (ci >= s.length) { del = true; setTimeout(type, 1600); return; } }
       else { ci--; term.textContent = s.slice(0, ci); if (ci <= 0) { del = false; si = (si + 1) % steps.length; } }
       setTimeout(type, del ? 26 : 60);
     })();
   }
 
-  /* ABOUT */
+  /* ---------- ABOUT ---------- */
   const about = Array.isArray(P.about) ? P.about : String(P.about || '').split(/\n\s*\n/);
-  $('#about-text').innerHTML = about.filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+  $('#about-text').innerHTML = about.filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('');
   const meta = [];
-  if (P.company) meta.push(`<span class="pill cu">@ ${esc(P.company)}</span>`);
-  if (P.location) meta.push(`<span class="pill">📍 ${esc(P.location)}</span>`);
-  (P.stats || []).forEach(s => meta.push(`<span class="pill">${esc(s.value)} ${esc(s.label)}</span>`));
+  if (P.company) meta.push('<span class="pill cu">@ ' + esc(P.company) + '</span>');
+  if (P.location) meta.push('<span class="pill">📍 ' + esc(P.location) + '</span>');
+  (P.stats || []).forEach(s => meta.push('<span class="pill">' + esc(s.value) + ' ' + esc(s.label) + '</span>'));
   $('#about-meta').innerHTML = meta.join('');
-  if (P.photo) {
-    $('#ic-stage').innerHTML = `<div class="tilt card photo-card" data-max="10"><img src="${esc(P.photo)}" alt="${esc(P.name)}"></div>`;
-  }
-  $('#flow').innerHTML = steps.map((s, i) =>
-    `<div class="step"><span class="n">STEP ${String(i + 1).padStart(2, '0')}</span><div class="t">${esc(s)}</div></div>`).join('');
+  $('#flow').innerHTML = steps.map((s, i) => '<div class="step"><span class="n">STEP ' + pad(i + 1) + '</span><div class="t">' + esc(s) + '</div></div>').join('');
 
-  /* SKILLS */
+  /* ---------- SKILLS ---------- */
   const icons = [
     '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
     '<svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>',
     '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'
   ];
   $('#skills-grid').innerHTML = (P.skills || []).map((g, i) =>
-    `<div class="reveal" style="--d:${i * 110}ms"><article class="tilt card skill">
-      <div class="ico z2">${icons[i % icons.length]}</div>
-      <h3 class="z1">${esc(g.group)}</h3>
-      <div class="chips z1">${list(g.items).map(x => `<span>${esc(x)}</span>`).join('')}</div>
-    </article></div>`).join('');
+    '<div class="reveal" style="--d:' + (i * 110) + 'ms"><article class="tilt card skill"><div class="ico z2">' + icons[i % icons.length] + '</div><h3 class="z1">' + esc(g.group) + '</h3><div class="chips z1">' +
+    list(g.items).map(x => '<span>' + esc(x) + '</span>').join('') + '</div></article></div>').join('');
 
-  /* PROJECTS */
+  /* ---------- PROJECTS ---------- */
   const trace = '<svg class="trace" viewBox="0 0 140 60" aria-hidden="true"><path class="base" d="M2 50 H50 L70 30 H124"/><path class="sig" d="M2 50 H50 L70 30 H124"/><circle cx="130" cy="30" r="5"/><circle cx="50" cy="50" r="2.5"/></svg>';
-  $('#proj-grid').innerHTML = (P.projects || []).map((p, i) =>
-    `<div class="reveal" style="--d:${(i % 3) * 90}ms"><article class="tilt card proj">
-      <div class="proj-top z1"><span class="ref">PCB-${String(i + 1).padStart(2, '0')}</span>${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}</div>
-      <h3 class="z2">${esc(p.name)}</h3>
-      <p class="z1">${esc(p.description)}</p>${trace}
-    </article></div>`).join('');
+  $('#proj-grid').innerHTML = projects.map((p, i) =>
+    '<div class="reveal" style="--d:' + ((i % 3) * 90) + 'ms"><article class="tilt card proj"><div class="proj-top z1"><span class="ref">PCB-' + pad(i + 1) + '</span>' +
+    (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '') + '</div><h3 class="z2">' + esc(p.name) + '</h3><p class="z1">' + esc(p.description) + '</p>' + trace + '</article></div>').join('');
 
-  /* JOURNEY */
-  const items = [
-    ...(P.experience || []).map(e => ({ ...e, kind: 'Work', cls: '' })),
-    ...(P.education || []).map(e => ({ ...e, kind: 'Education', cls: 'edu' }))
-  ];
-  $('#timeline').innerHTML = items.map((e, i) =>
-    `<div class="tl-item reveal ${e.cls}" style="--d:${i * 80}ms"><div class="tilt card" data-max="4">
-      <div class="tl-head z1"><span class="tl-period">${esc(e.period)}</span><span class="tl-kind">${e.kind}</span></div>
-      <h3 class="z2">${esc(e.role)}</h3>${e.place ? `<div class="tl-place z1">${esc(e.place)}</div>` : ''}
-    </div></div>`).join('');
+  /* ---------- JOURNEY ---------- */
+  const tl = (P.experience || []).map(e => Object.assign({}, e, { kind: 'Work', cls: '' }))
+    .concat((P.education || []).map(e => Object.assign({}, e, { kind: 'Education', cls: 'edu' })));
+  $('#timeline').innerHTML = tl.map((e, i) =>
+    '<div class="tl-item reveal ' + e.cls + '" style="--d:' + (i * 80) + 'ms"><div class="tilt card" data-max="4"><div class="tl-head z1"><span class="tl-period">' + esc(e.period) + '</span><span class="tl-kind">' + e.kind + '</span></div><h3 class="z2">' +
+    esc(e.role) + '</h3>' + (e.place ? '<div class="tl-place z1">' + esc(e.place) + '</div>' : '') + '</div></div>').join('');
 
-  /* CONTACT */
+  /* ---------- CONTACT ---------- */
   const I = {
     mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
     phone: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
@@ -409,29 +485,270 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   if (P.linkedin) links.push(['LINKEDIN', pretty(P.linkedin).replace(/^linkedin\.com\/in\//, ''), P.linkedin, I.in]);
   if (P.github) links.push(['GITHUB', pretty(P.github).replace(/^github\.com\//, '@'), P.github, I.gh]);
   if (P.website) links.push(['WEBSITE', pretty(P.website), P.website, I.web]);
-  $('#contact-links').innerHTML = links.map(([k, v, href, ic]) => {
-    const ext = /^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '';
-    return `<a class="c-item" href="${esc(href)}"${ext}><span class="c-ico">${ic}</span><span><small>${k}</small><b>${esc(v)}</b></span></a>`;
+  $('#contact-links').innerHTML = links.map(l => {
+    const ext = /^https?:/.test(l[2]) ? ' target="_blank" rel="noopener"' : '';
+    return '<a class="c-item" href="' + esc(l[2]) + '"' + ext + '><span class="c-ico">' + l[3] + '</span><span><small>' + l[0] + '</small><b>' + esc(l[1]) + '</b></span></a>';
   }).join('');
   if (P.email) {
-    $('#contact-actions').innerHTML = `<a class="btn primary" href="mailto:${esc(P.email)}">Say hello →</a><button class="btn ghost" id="copy-email" type="button">Copy email</button>`;
+    $('#contact-actions').innerHTML = '<a class="btn primary" href="mailto:' + esc(P.email) + '">Say hello →</a><button class="btn ghost" id="copy-email" type="button">Copy email</button>';
     $('#copy-email').addEventListener('click', e => {
-      navigator.clipboard?.writeText(P.email).then(() => { e.target.textContent = 'Copied ✓'; setTimeout(() => e.target.textContent = 'Copy email', 1800); });
+      const b = e.currentTarget;
+      if (navigator.clipboard) navigator.clipboard.writeText(P.email).then(() => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy email'; }, 1800); });
     });
   }
 
-  /* counters */
-  setTimeout(() => document.querySelectorAll('.stat .num').forEach(el => {
+  /* =====================================================
+     TOOLS
+     ===================================================== */
+  const PFX = { p: 1e-12, n: 1e-9, u: 1e-6, 'µ': 1e-6, m: 1e-3, '': 1, r: 1, R: 1, k: 1e3, K: 1e3, M: 1e6, G: 1e9 };
+  function parseVal(str) {
+    let s = String(str || '').trim().replace(/\s+/g, '').replace(/μ/g, 'µ').replace(/(ohms?|Ω|H|F|V|A)$/i, '');
+    let m = /^(\d+)([pnuµmrRkKMG])(\d+)$/.exec(s);
+    if (m) return parseFloat(m[1] + '.' + m[3]) * PFX[m[2]];
+    m = /^(\d*\.?\d+(?:e[-+]?\d+)?)([pnuµmrRkKMG]?)$/.exec(s);
+    if (m) return parseFloat(m[1]) * PFX[m[2]];
+    return NaN;
+  }
+  function fmt(v, u) {
+    if (!isFinite(v)) return '—';
+    if (v === 0) return '0 ' + u;
+    const a = Math.abs(v);
+    const S = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
+    for (let i = 0; i < S.length; i++) if (a >= S[i][0] * 0.99995) return +(v / S[i][0]).toPrecision(4) + ' ' + S[i][1] + u;
+    return v.toExponential(3) + ' ' + u;
+  }
+  const short = v => fmt(v, '').replace(/\s/g, '');
+  const E24 = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1, 10];
+  function nearestE24(v) {
+    const dec = Math.pow(10, Math.floor(Math.log10(v))), n = v / dec;
+    let best = 1, err = Infinity;
+    E24.forEach(e => { const d = Math.abs(Math.log(n / e)); if (d < err) { err = d; best = e; } });
+    return best * dec;
+  }
+  function field(id, label, val, unit) {
+    return '<div class="field"><label for="' + id + '">' + label + '</label><div class="inp"><input id="' + id + '" value="' + val + '" autocomplete="off" spellcheck="false"><span class="u">' + unit + '</span></div></div>';
+  }
+  const flag = (sel, ok) => $(sel).parentElement.classList.toggle('bad', !ok);
+
+  /* Tabs */
+  $$('.tab').forEach(t => t.addEventListener('click', () => {
+    $$('.tab').forEach(x => x.classList.toggle('on', x === t));
+    $$('.bench .panel').forEach(p => { p.hidden = p.id !== 'tool-' + t.dataset.tab; });
+  }));
+
+  /* ---- 1. Resistor color code ---- */
+  const COLS = [['black', '#151515'], ['brown', '#7b4a1e'], ['red', '#d42a2a'], ['orange', '#f07b16'], ['yellow', '#f3d21b'],
+                ['green', '#1f9d4c'], ['blue', '#2366d1'], ['violet', '#8a3fd1'], ['grey', '#8c8c8c'], ['white', '#f4f4f4']];
+  const HEX = { gold: '#d4af37', silver: '#c0c0c0', none: '' };
+  COLS.forEach(c => { HEX[c[0]] = c[1]; });
+  const DIG = COLS.map((c, i) => [c[0], i]);
+  const MULT = DIG.concat([['gold', -1], ['silver', -2]]);
+  const TOL = [['brown', 1], ['red', 2], ['green', 0.5], ['blue', 0.25], ['violet', 0.1], ['grey', 0.05], ['gold', 5], ['silver', 10], ['none', 20]];
+  const TCR = [['black', 250], ['brown', 100], ['red', 50], ['orange', 15], ['yellow', 25], ['green', 20], ['blue', 10], ['violet', 5], ['grey', 1]];
+  const look = (arr, name) => { const f = arr.find(x => x[0] === name); return f ? f[1] : null; };
+  const capz = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const fmtMult = e => e === -1 ? '0.1' : e === -2 ? '0.01' : short(Math.pow(10, e));
+  const st = { n: 4, d: ['yellow', 'violet', 'black'], m: 'red', t: 'gold', tc: 'brown' };
+  const nd = () => (st.n === 4 ? 2 : 3);
+  const BODY = 'M90 26H118C128 26 128 34 138 34H282C292 34 292 26 302 26H330C350 26 352 40 352 60C352 80 350 94 330 94H302C292 94 292 86 282 86H138C128 86 128 94 118 94H90C70 94 68 80 68 60C68 40 70 26 90 26Z';
+
+  $('#tool-cc').innerHTML =
+    '<div class="seg" id="cc-n"><button type="button" data-n="4" class="on">4 band</button><button type="button" data-n="5">5 band</button><button type="button" data-n="6">6 band</button></div>' +
+    '<svg class="res-svg" viewBox="0 0 420 120" role="img" aria-label="Resistor with colour bands"><defs>' +
+      '<linearGradient id="rg-lead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f7"/><stop offset=".5" stop-color="#9aa3ad"/><stop offset="1" stop-color="#5c636b"/></linearGradient>' +
+      '<linearGradient id="rg-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>' +
+      '<clipPath id="rg-clip"><path d="' + BODY + '"/></clipPath></defs>' +
+      '<rect x="0" y="56" width="420" height="8" rx="4" fill="url(#rg-lead)"/>' +
+      '<path id="rb-body" d="' + BODY + '" fill="#d8bf8c"/>' +
+      '<g clip-path="url(#rg-clip)"><g id="rb-bands"></g><path d="' + BODY + '" fill="url(#rg-shade)"/></g></svg>' +
+    '<div class="tool-grid"><div><div class="bands" id="cc-bands"></div>' +
+      '<div class="mini"><div class="inp"><input id="cc-val" placeholder="Value → bands, e.g. 4.7k" autocomplete="off" spellcheck="false"><span class="u">Ω</span></div><button class="btn primary sm" id="cc-set" type="button">Set</button></div>' +
+      '<p class="note" id="cc-note"></p></div>' +
+    '<div class="lcd"><div class="lbl">RESISTANCE</div><div class="big" id="cc-out">—</div><div class="rows" id="cc-rows"></div></div></div>';
+
+  function ccValue() {
+    const digits = st.d.slice(0, nd()).map(c => look(DIG, c)).join('');
+    return parseInt(digits, 10) * Math.pow(10, look(MULT, st.m));
+  }
+  function bandRow(label, key, arr, val, show) {
+    return '<div class="band"><i data-sw="' + key + '"></i><div class="inp"><select data-k="' + key + '" aria-label="' + label + '">' +
+      arr.map(o => '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + label + ': ' + capz(o[0]) + ' (' + show(o[1]) + ')</option>').join('') +
+      '</select></div></div>';
+  }
+  function ccControls() {
+    if (st.n !== 4 && st.t === 'none') st.t = 'gold';
+    let h = '';
+    for (let i = 0; i < nd(); i++) h += bandRow('Digit ' + (i + 1), 'd' + i, DIG, st.d[i], v => v);
+    h += bandRow('Multiplier', 'm', MULT, st.m, v => '×' + fmtMult(v));
+    h += bandRow('Tolerance', 't', st.n === 4 ? TOL : TOL.slice(0, -1), st.t, v => '±' + v + '%');
+    if (st.n === 6) h += bandRow('Temp. coeff.', 'tc', TCR, st.tc, v => v + ' ppm/K');
+    $('#cc-bands').innerHTML = h;
+    ccUpdate();
+  }
+  function ccUpdate() {
+    $$('#cc-bands [data-sw]').forEach(sw => {
+      const k = sw.dataset.sw, c = (k.charAt(0) === 'd' && k.length === 2) ? st.d[+k.charAt(1)] : st[k];
+      sw.style.background = HEX[c] || 'transparent'; sw.style.borderStyle = c === 'none' ? 'dashed' : 'solid';
+    });
+    const bands = st.d.slice(0, nd()).concat([st.m, st.t]).concat(st.n === 6 ? [st.tc] : []);
+    const pos = { 4: [96, 150, 182, 318], 5: [92, 140, 168, 196, 318], 6: [90, 136, 162, 188, 300, 326] }[st.n];
+    const w = st.n === 6 ? 14 : 16;
+    $('#rb-bands').innerHTML = bands.map((c, i) => HEX[c] ? '<rect x="' + pos[i] + '" y="20" width="' + w + '" height="80" fill="' + HEX[c] + '"/>' : '').join('');
+    $('#rb-body').setAttribute('fill', st.n === 4 ? '#d8bf8c' : '#7fb0e0');
+    const v = ccValue(), tol = look(TOL, st.t);
+    $('#cc-out').textContent = fmt(v, 'Ω') + ' ±' + tol + '%';
+    let rows = '<div><span>Minimum</span>' + fmt(v * (1 - tol / 100), 'Ω') + '</div>' +
+               '<div><span>Maximum</span>' + fmt(v * (1 + tol / 100), 'Ω') + '</div>' +
+               '<div><span>Bands</span>' + bands.map(capz).join(' · ') + '</div>';
+    if (st.n === 6) rows += '<div><span>Temp. coeff.</span>' + look(TCR, st.tc) + ' ppm/K</div>';
+    $('#cc-rows').innerHTML = rows;
+    $('#cc-note').textContent = st.d[0] === 'black' ? 'Note: a black first band is unusual on real resistors.' : '';
+  }
+  function setFromValue(v, quiet) {
+    const k = nd();
+    if (!(v > 0)) { if (!quiet) $('#cc-note').textContent = 'Enter a value like 4.7k, 4k7, 220 or 1M.'; return false; }
+    let exp = Math.floor(Math.log10(v) + 1e-9) - (k - 1);
+    let n = Math.round(v / Math.pow(10, exp));
+    if (n >= Math.pow(10, k)) { n = Math.round(n / 10); exp++; }
+    if (exp < -2 || exp > 9) { if (!quiet) $('#cc-note').textContent = 'That value is outside the colour-code range.'; return false; }
+    String(n).padStart(k, '0').split('').forEach((d, i) => { st.d[i] = COLS[+d][0]; });
+    st.m = exp === -1 ? 'gold' : exp === -2 ? 'silver' : COLS[exp][0];
+    return true;
+  }
+  $('#cc-bands').addEventListener('change', e => {
+    const k = e.target.dataset.k; if (!k) return;
+    if (k.charAt(0) === 'd' && k.length === 2) st.d[+k.charAt(1)] = e.target.value; else st[k] = e.target.value;
+    ccUpdate();
+  });
+  $('#cc-n').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = ccValue();
+    st.n = +b.dataset.n;
+    $$('#cc-n button').forEach(x => x.classList.toggle('on', x === b));
+    setFromValue(v, true); ccControls();
+  });
+  $('#cc-set').addEventListener('click', () => {
+    const v = parseVal($('#cc-val').value);
+    if (!setFromValue(v)) return;
+    ccControls();
+    const got = ccValue();
+    if (Math.abs(got - v) / v > 1e-6) $('#cc-note').textContent = 'Rounded to ' + fmt(got, 'Ω') + ' (' + nd() + ' significant digits).';
+  });
+  $('#cc-val').addEventListener('keydown', e => { if (e.key === 'Enter') $('#cc-set').click(); });
+  ccControls();
+
+  /* ---- 2. Voltage divider ---- */
+  const schem =
+    '<svg class="schem" viewBox="0 0 240 270" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">' +
+    '<circle cx="60" cy="16" r="5"/><path d="M60 21V48l-12 6 24 12-24 12 24 12-24 12 12 6v32"/>' +
+    '<path d="M60 140h96"/><circle cx="161" cy="140" r="5"/>' +
+    '<path d="M60 140v20l-12 6 24 12-24 12 24 12-24 12 12 6v28"/>' +
+    '<path d="M40 248h40M47 255h26M54 262h12"/></g><circle cx="60" cy="140" r="4" fill="currentColor"/>' +
+    '<text x="74" y="20" id="vd-t-vin">Vin</text><text x="84" y="80" class="dim">R1</text><text x="84" y="96" id="vd-t-r1"></text>' +
+    '<text x="84" y="190" class="dim">R2</text><text x="84" y="206" id="vd-t-r2"></text><text x="140" y="128" class="hl" id="vd-t-vout">Vout</text></svg>';
+  $('#tool-vd').innerHTML =
+    '<div class="tool-grid"><div>' +
+      field('vd-vin', 'Input voltage (Vin)', '12', 'V') +
+      field('vd-r1', 'R1 (top resistor)', '10k', 'Ω') +
+      field('vd-r2', 'R2 (bottom resistor)', '3.3k', 'Ω') +
+      field('vd-rl', 'Load on output (optional)', '', 'Ω') +
+      field('vd-target', 'Find R2 for a target Vout', '', 'V') +
+      '<p class="formula" id="vd-find"></p>' +
+    '</div><div><div class="lcd"><div class="lbl">OUTPUT VOLTAGE</div><div class="big" id="vd-out">—</div><div class="rows" id="vd-rows"></div></div>' + schem + '</div></div>';
+  function vdCalc() {
+    const vin = parseVal($('#vd-vin').value), r1 = parseVal($('#vd-r1').value), r2 = parseVal($('#vd-r2').value);
+    const rlS = $('#vd-rl').value.trim(), rl = rlS ? parseVal(rlS) : Infinity;
+    flag('#vd-vin', !isNaN(vin)); flag('#vd-r1', r1 > 0); flag('#vd-r2', r2 > 0); flag('#vd-rl', !rlS || rl > 0);
+    const f = $('#vd-find');
+    if (isNaN(vin) || !(r1 > 0) || !(r2 > 0) || !(rl > 0)) { $('#vd-out').textContent = '—'; $('#vd-rows').innerHTML = ''; f.textContent = ''; return; }
+    const r2e = isFinite(rl) ? r2 * rl / (r2 + rl) : r2, i = vin / (r1 + r2e), vout = i * r2e;
+    $('#vd-out').textContent = fmt(vout, 'V');
+    let rows = '<div><span>Ratio Vout / Vin</span>' + (r2e / (r1 + r2e)).toFixed(4) + '</div>' +
+               '<div><span>Divider current</span>' + fmt(i, 'A') + '</div>' +
+               '<div><span>Power in R1</span>' + fmt(i * i * r1, 'W') + '</div>' +
+               '<div><span>Power in R2</span>' + fmt(vout * vout / r2, 'W') + '</div>';
+    if (isFinite(rl)) rows += '<div><span>Vout without load</span>' + fmt(vin * r2 / (r1 + r2), 'V') + '</div><div><span>Load current</span>' + fmt(vout / rl, 'A') + '</div>';
+    $('#vd-rows').innerHTML = rows;
+    $('#vd-t-vin').textContent = 'Vin = ' + fmt(vin, 'V');
+    $('#vd-t-r1').textContent = fmt(r1, 'Ω'); $('#vd-t-r2').textContent = fmt(r2, 'Ω');
+    $('#vd-t-vout').textContent = fmt(vout, 'V');
+    const tS = $('#vd-target').value.trim(), vt = parseVal(tS);
+    flag('#vd-target', !tS || (vt > 0 && vt < vin));
+    if (!tS) f.innerHTML = 'Type a target voltage to get R2 and the nearest standard E24 value.';
+    else if (!(vt > 0) || vt >= vin) f.textContent = 'The target must be between 0 and Vin.';
+    else {
+      const r2t = r1 * vt / (vin - vt), e = nearestE24(r2t), ve = vin * e / (r1 + e);
+      f.innerHTML = 'Exact R2 = ' + fmt(r2t, 'Ω') + '<br>Nearest E24: <b>' + fmt(e, 'Ω') + '</b> → Vout = ' + fmt(ve, 'V') +
+        ' &nbsp;<button class="btn ghost sm" type="button" id="vd-use" data-v="' + e + '">Use it</button>';
+    }
+  }
+  $('#tool-vd').addEventListener('input', vdCalc);
+  $('#tool-vd').addEventListener('click', e => {
+    const b = e.target.closest('#vd-use'); if (!b) return;
+    $('#vd-r2').value = short(+b.dataset.v); vdCalc();
+  });
+  vdCalc();
+
+  /* ---- 3/4/5. Series & parallel (R, L, C) ---- */
+  const SP = {
+    R: { u: 'Ω', name: 'resistor', def: ['1k', '2.2k', '4.7k'] },
+    L: { u: 'H', name: 'inductor', def: ['10u', '22u', '47u'] },
+    C: { u: 'F', name: 'capacitor', def: ['100n', '220n', '1u'] }
+  };
+  function spTool(kind) {
+    const cfg = SP[kind], el = $('#tool-sp' + kind), vals = cfg.def.slice();
+    const formula = kind === 'C'
+      ? 'Series: 1/C = 1/C1 + 1/C2 + …<br>Parallel: C = C1 + C2 + …'
+      : 'Series: ' + kind + ' = ' + kind + '1 + ' + kind + '2 + …<br>Parallel: 1/' + kind + ' = 1/' + kind + '1 + 1/' + kind + '2 + …';
+    el.innerHTML =
+      '<div class="tool-grid"><div><div class="list"></div>' +
+      '<button class="btn ghost sm" type="button" data-add>+ Add ' + cfg.name + '</button>' +
+      '<p class="formula">' + formula + (kind === 'L' ? '<br>Assumes no magnetic coupling between the inductors.' : '') + '</p></div>' +
+      '<div class="lcd"><div class="lbl">SERIES TOTAL</div><div class="big" data-o="s">—</div>' +
+      '<div class="lbl">PARALLEL TOTAL</div><div class="big" data-o="p">—</div><div class="rows" data-o="r"></div></div></div>';
+    const listEl = $('.list', el);
+    function rows() {
+      listEl.innerHTML = vals.map((v, i) =>
+        '<div class="row"><b>' + kind + (i + 1) + '</b><div class="inp"><input data-i="' + i + '" value="' + esc(v) + '" placeholder="e.g. ' + cfg.def[0] + '" autocomplete="off" spellcheck="false" aria-label="' + kind + (i + 1) + '"><span class="u">' + cfg.u + '</span></div>' +
+        '<button class="x" type="button" data-rm="' + i + '" aria-label="Remove ' + kind + (i + 1) + '">✕</button></div>').join('');
+      calc();
+    }
+    function calc() {
+      const nums = [];
+      $$('input', listEl).forEach(inp => {
+        const s = inp.value.trim(), v = parseVal(s);
+        inp.parentElement.classList.toggle('bad', !!s && !(v > 0));
+        if (s && v > 0) nums.push(v);
+      });
+      const sum = nums.reduce((a, b) => a + b, 0), inv = nums.reduce((a, b) => a + 1 / b, 0);
+      const ser = kind === 'C' ? (inv ? 1 / inv : NaN) : sum;
+      const par = kind === 'C' ? sum : (inv ? 1 / inv : NaN);
+      $('[data-o=s]', el).textContent = nums.length ? fmt(ser, cfg.u) : '—';
+      $('[data-o=p]', el).textContent = nums.length ? fmt(par, cfg.u) : '—';
+      $('[data-o=r]', el).innerHTML = '<div><span>Values used</span>' + nums.length + '</div>' +
+        (nums.length ? '<div><span>Smallest</span>' + fmt(Math.min.apply(null, nums), cfg.u) + '</div><div><span>Largest</span>' + fmt(Math.max.apply(null, nums), cfg.u) + '</div>' : '');
+    }
+    listEl.addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) { vals[+i] = e.target.value; calc(); } });
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-add]')) { vals.push(''); rows(); const ins = $$('input', listEl); ins[ins.length - 1].focus(); return; }
+      const rm = e.target.closest('[data-rm]');
+      if (rm && vals.length > 1) { vals.splice(+rm.dataset.rm, 1); rows(); }
+    });
+    rows();
+  }
+  ['R', 'L', 'C'].forEach(spTool);
+
+  /* ---------- EFFECTS ---------- */
+  setTimeout(() => $$('.stat .num').forEach(el => {
     const m = /^(\d+)(.*)$/.exec(el.dataset.v || ''); if (!m || reduce) return;
     const n = +m[1], suf = m[2], t0 = performance.now();
     (function step(now) {
       const k = Math.min((now - t0) / 1600, 1), e = 1 - Math.pow(1 - k, 3);
       el.textContent = Math.round(n * e) + suf; if (k < 1) requestAnimationFrame(step);
     })(t0);
-  }), 500);
+  }), 600);
 
-  /* tilt */
-  if (fine && !reduce) document.querySelectorAll('.tilt').forEach(el => {
+  if (fine && !reduce) $$('.tilt').forEach(el => {
     const max = +(el.dataset.max || 9);
     el.addEventListener('pointermove', e => {
       const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -443,26 +760,23 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
     el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); el.classList.remove('active'); });
   });
 
-  /* hero parallax */
   const hi = $('.hero-inner');
   if (fine && !reduce) addEventListener('pointermove', e => {
     hi.style.setProperty('--hx', (e.clientX / innerWidth - .5).toFixed(3));
     hi.style.setProperty('--hy', (e.clientY / innerHeight - .5).toFixed(3));
   });
 
-  /* reveal */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -50px 0px' });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  $$('.reveal').forEach(el => io.observe(el));
 
-  /* nav state + scrim */
   const nav = $('#nav'), scrim = $('.scrim');
   const onScroll = () => { nav.classList.toggle('scrolled', scrollY > 30); scrim.style.opacity = (Math.min(scrollY / innerHeight, 1) * .55).toFixed(3); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  const navLinks = [...document.querySelectorAll('nav ul a')];
+  const navLinks = $$('nav ul a');
   const so = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => so.observe(s));
+  $$('main section[id]').forEach(s => so.observe(s));
 })();
 </script>
 
@@ -473,48 +787,39 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const P = window.PORTFOLIO || {};
 const canvas = document.getElementById('scene');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
 catch (err) { document.body.classList.add('no-webgl'); throw err; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
-
 try { await Promise.race([document.fonts.load('600 80px "JetBrains Mono"'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x05070d, 0.04);
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-
 let seed = 220;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-/* lights */
 scene.add(new THREE.HemisphereLight(0x9cc4ff, 0x20140a, 1.1));
 const key = new THREE.DirectionalLight(0xffd9a8, 2.4); key.position.set(5, 9, 6); scene.add(key);
 const rim = new THREE.DirectionalLight(0x4de3ff, 1.6); rim.position.set(-7, 3, -6); scene.add(rim);
 
-/* board */
 const board = new THREE.Group(); scene.add(board);
 const W = 8, D = 5.2, T = 0.16, TOP = T / 2;
 const pcb = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), new THREE.MeshStandardMaterial({ color: 0x0b3b2b, roughness: 0.55, metalness: 0.2 }));
 board.add(pcb);
 board.add(new THREE.LineSegments(new THREE.EdgesGeometry(pcb.geometry), new THREE.LineBasicMaterial({ color: 0x35ffb8, transparent: true, opacity: 0.45 })));
-
 const copper = new THREE.MeshStandardMaterial({ color: 0xd38b3d, metalness: 0.85, roughness: 0.32, emissive: 0x4a2306, emissiveIntensity: 0.55 });
 const silver = new THREE.MeshStandardMaterial({ color: 0xcfd6de, metalness: 1, roughness: 0.25 });
 const black = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.45, metalness: 0.3 });
-
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const nameParts = String(P.name || 'Santosh Swain').trim().split(/\s+/);
-const chipName = nameParts[0].toUpperCase().slice(0, 9);
+const chipName = String(P.name || 'Santosh').trim().split(/\s+/)[0].toUpperCase().slice(0, 9);
 
-/* main IC */
 const chipTop = canvasTex(512, 512, (g, w, h) => {
   g.fillStyle = '#16181e'; g.fillRect(0, 0, w, h);
   g.fillStyle = '#0a0b0e'; g.beginPath(); g.arc(70, 70, 24, 0, Math.PI * 2); g.fill();
@@ -537,7 +842,6 @@ for (const s of SIDES) for (const o of pinOffsets) {
 }
 board.add(pins);
 
-/* traces fanning out of the IC */
 const paths = [];
 for (const s of SIDES) {
   const dir = new THREE.Vector2(s.dx, s.dz), perp = new THREE.Vector2(s.dz ? 1 : 0, s.dx ? 1 : 0);
@@ -565,7 +869,6 @@ for (const pts of paths) {
   const pad = new THREE.Mesh(padGeo, copper); pad.position.copy(pts[pts.length - 1]); board.add(pad);
 }
 
-/* SMD parts sitting on traces */
 const resBody = new THREE.MeshStandardMaterial({ color: 0x1c1c20, roughness: 0.6 });
 const capBody = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.7 });
 const smdGeo = new THREE.BoxGeometry(0.3, 0.09, 0.16), endGeo = new THREE.BoxGeometry(0.06, 0.095, 0.165);
@@ -579,15 +882,12 @@ paths.forEach((pts, idx) => {
   g.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x); board.add(g);
 });
 
-/* electrolytic caps */
 const canGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.5, 32), canTopGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.01, 32);
 const canMat = new THREE.MeshStandardMaterial({ color: 0x1d3f8f, metalness: 0.4, roughness: 0.35 });
 for (const [x, z] of [[2.9, 2.02], [2.35, 2.02], [-2.9, -2.02], [-2.35, -2.02]]) {
   const c = new THREE.Mesh(canGeo, canMat); c.position.set(x, TOP + 0.25, z); board.add(c);
   const t = new THREE.Mesh(canTopGeo, silver); t.position.set(x, TOP + 0.505, z); board.add(t);
 }
-
-/* small SOIC chips */
 function soic(x, z) {
   const g = new THREE.Group();
   const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.14, 0.44), black); b.position.y = 0.07; g.add(b);
@@ -598,7 +898,6 @@ function soic(x, z) {
 }
 soic(2.9, -2.0); soic(-2.6, 2.0);
 
-/* crystal, regulator, status LEDs in the gaps between trace fans */
 const xtal = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.22), silver);
 xtal.position.set(1.5, TOP + 0.07, -1.5); xtal.rotation.y = Math.PI / 4; board.add(xtal);
 const reg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.3), black);
@@ -608,13 +907,10 @@ const ledMat2 = new THREE.MeshStandardMaterial({ color: 0x4de3ff, emissive: 0x4d
 const led1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.12), ledMat); led1.position.set(-1.5, TOP + 0.05, 1.5); led1.rotation.y = Math.PI / 4; board.add(led1);
 const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.12), ledMat2); led2.position.set(1.5, TOP + 0.05, 1.5); led2.rotation.y = -Math.PI / 4; board.add(led2);
 
-/* mounting holes */
 for (const [x, z] of [[-3.7, -2.3], [3.7, -2.3], [-3.7, 2.3], [3.7, 2.3]]) {
   const r = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 8, 24), copper); r.rotation.x = Math.PI / 2; r.position.set(x, TOP + 0.005, z); board.add(r);
   const h = new THREE.Mesh(new THREE.CircleGeometry(0.1, 20), new THREE.MeshBasicMaterial({ color: 0x020304 })); h.rotation.x = -Math.PI / 2; h.position.set(x, TOP + 0.007, z); board.add(h);
 }
-
-/* silkscreen */
 const silk = canvasTex(1024, 110, (g, w, h) => {
   g.fillStyle = 'rgba(235,240,245,.9)'; g.font = '600 54px "JetBrains Mono", monospace'; g.textBaseline = 'middle';
   g.fillText(String(P.name || 'SANTOSH SWAIN').toUpperCase() + ' · REV 26', 8, h / 2);
@@ -622,7 +918,6 @@ const silk = canvasTex(1024, 110, (g, w, h) => {
 const label = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.16), new THREE.MeshBasicMaterial({ map: silk, transparent: true, depthWrite: false }));
 label.rotation.x = -Math.PI / 2; label.position.set(-2.6, TOP + 0.003, 2.44); board.add(label);
 
-/* signal pulses */
 const glowTex = canvasTex(64, 64, g => {
   const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.2, 'rgba(140,245,255,.95)');
@@ -643,7 +938,6 @@ function along(p, out) {
 }
 const glow = new THREE.PointLight(0x4de3ff, 4, 7, 2); glow.position.set(0, 1.2, 0); board.add(glow);
 
-/* ambient dust + floor grid */
 const N = 700, pos = new Float32Array(N * 3);
 for (let i = 0; i < N; i++) { pos[i * 3] = (rand() - .5) * 34; pos[i * 3 + 1] = (rand() - .5) * 16 + 2; pos[i * 3 + 2] = (rand() - .5) * 30 - 4; }
 const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -652,7 +946,6 @@ scene.add(dust);
 const grid = new THREE.GridHelper(80, 80, 0x1f4a6e, 0x10243a);
 grid.position.y = -2.6; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
 
-/* layout */
 let baseX = 2.4, baseY = 0, baseS = 1;
 function layout() {
   const w = innerWidth, h = innerHeight, mobile = w < 860;
@@ -665,7 +958,6 @@ function layout() {
 }
 addEventListener('resize', layout); layout();
 
-/* loop */
 const mouse = { x: 0, y: 0 }, sm = { x: 0, y: 0 };
 addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
 const clock = new THREE.Clock(), tmp = new THREE.Vector3();
@@ -676,15 +968,12 @@ function tick() {
   const p = Math.min(scrollY / innerHeight, 1.5);
   const intro = 1 - Math.pow(1 - Math.min(t / 1.8, 1), 3);
   if (!reduce) spin += dt * 0.12;
-
   board.scale.setScalar(baseS * (0.7 + 0.3 * intro));
   board.rotation.set(0.42 + sm.y * 0.15 - p * 0.2, -0.45 + Math.sin(spin) * 0.3 + sm.x * 0.35 + p * 1.1, 0);
   board.position.set(baseX * (1 - Math.min(p, 1) * 0.6), baseY - (1 - intro) * 2 + Math.sin(t * 0.8) * 0.08 + p * 0.5, -p * 2);
-
   glow.position.set(Math.sin(t * 0.7) * 2.5, 1.2, Math.cos(t * 0.5) * 1.6);
   ledMat.emissiveIntensity = 1.6 + Math.sin(t * 4) * 1.2;
   ledMat2.emissiveIntensity = 1.6 + Math.sin(t * 2.7 + 1) * 1.2;
-
   const flow = t > 0.8 ? 1 : 0;
   for (const pl of pulses) {
     pl.d += dt * pl.v * 1.6 * flow;
@@ -701,4 +990,4 @@ document.body.classList.add('webgl-ready');
 requestAnimationFrame(tick);
 </script>
 </body>
-</ml>
+</html>
