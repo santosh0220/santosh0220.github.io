@@ -12,12 +12,9 @@
   try { if (sessionStorage.getItem('booted') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('booted'); } catch (e) {}
 </script>
 <style>
-:root{
-  --bg:#05070d; --line:rgba(120,200,255,.14);
-  --text:#e8edf5; --muted:#8d99ad; --copper:#e9a54b; --copper2:#ffcf8a; --cyan:#4de3ff; --green:#2ee59d;
-  --display:'Space Grotesk',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
-}
+:root{--bg:#05070d;--line:rgba(120,200,255,.14);--text:#e8edf5;--muted:#8d99ad;--copper:#e9a54b;--copper2:#ffcf8a;--cyan:#4de3ff;--green:#2ee59d;--display:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{background:radial-gradient(ellipse at 75% 20%,#0d1a2c 0%,var(--bg) 55%) fixed,var(--bg);color:var(--text);font-family:var(--display);line-height:1.6;overflow-x:hidden}
 body.locked{overflow:hidden}
@@ -28,33 +25,30 @@ a{color:inherit}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 65% 45%,transparent 30%,rgba(5,7,13,.85) 85%)}
 .scrim{position:fixed;inset:0;z-index:1;pointer-events:none;background:var(--bg);opacity:0}
 main,footer{position:relative;z-index:2}
-
-/* ---------- LOADING SCREEN ---------- */
+/* loading screen */
 .boot{position:fixed;inset:0;z-index:100;background:#020306;display:grid;place-items:center;font-family:var(--mono);transition:opacity .6s,visibility .6s}
 .boot.done{opacity:0;visibility:hidden}
 html.booted .boot{display:none}
 .boot-box{width:min(580px,88vw)}
 .boot-log{font-size:.85rem;color:#9fb0c4;min-height:190px;white-space:pre-wrap}
-.boot-log .hl{color:var(--copper2)} .boot-log .ok{color:var(--green)}
+.boot-log .hl{color:var(--copper2)}.boot-log .ok{color:var(--green)}
 .boot-bar{height:3px;margin-top:18px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
 .boot-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--copper));box-shadow:0 0 12px var(--cyan);transition:width .2s}
 .boot-skip{margin-top:14px;background:none;border:0;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer}
 .boot-skip:hover{color:var(--cyan)}
-
-/* ---------- NAV ---------- */
+/* nav */
 nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:20px 5vw;transition:background .3s,padding .3s,border-color .3s;border-bottom:1px solid transparent}
 nav.scrolled{background:rgba(5,7,13,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line);padding:12px 5vw}
 .logo{font-family:var(--mono);font-weight:600;text-decoration:none;letter-spacing:.08em}
 .logo b{color:var(--cyan)}
 .cur{animation:blink 1s steps(1) infinite;color:var(--cyan)}
 @keyframes blink{50%{opacity:0}}
-nav ul{display:flex;gap:26px;list-style:none}
+nav ul{display:flex;gap:24px;list-style:none}
 nav ul a{color:var(--muted);text-decoration:none;font-size:.92rem;letter-spacing:.04em;position:relative;transition:color .2s}
 nav ul a::after{content:'';position:absolute;left:0;bottom:-5px;height:1px;width:0;background:var(--cyan);transition:width .25s}
 nav ul a:hover,nav ul a.on{color:var(--text)}
 nav ul a:hover::after,nav ul a.on::after{width:100%}
-
-/* ---------- HERO ---------- */
+/* hero */
 .hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px 5vw 80px;perspective:1200px;position:relative}
 .hero-inner{max-width:640px;transform-style:preserve-3d;transform:rotateY(calc(var(--hx,0)*6deg)) rotateX(calc(var(--hy,0)*-6deg));transition:transform .25s ease-out}
 .eyebrow{font-family:var(--mono);color:var(--cyan);font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
@@ -69,11 +63,11 @@ nav ul a:hover::after,nav ul a.on::after{width:100%}
 .caret{display:inline-block;width:9px;height:1.05em;background:var(--green);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
 .cta{display:flex;gap:16px;flex-wrap:wrap;transform:translateZ(40px)}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:12px;font:600 1rem var(--display);text-decoration:none;cursor:pointer;border:0;transition:transform .15s,box-shadow .15s,border-color .2s,color .2s}
-.btn.sm{padding:10px 16px;font-size:.88rem}
+.btn.sm{padding:9px 15px;font-size:.86rem}
 .btn.primary{background:linear-gradient(180deg,#f8c784,#e39a3e);color:#1a1004;box-shadow:0 6px 0 #8a5416,0 16px 32px -8px rgba(233,165,75,.55)}
 .btn.primary:hover{transform:translateY(-2px);box-shadow:0 8px 0 #8a5416,0 22px 40px -8px rgba(233,165,75,.75)}
 .btn.primary:active{transform:translateY(5px);box-shadow:0 1px 0 #8a5416}
-.btn.ghost{color:var(--text);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.btn.ghost{color:var(--text);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
 .btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
 .stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:46px;transform:translateZ(20px)}
 .stat{padding:16px 22px;border:1px solid var(--line);border-radius:14px;background:rgba(10,16,28,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-width:140px}
@@ -82,8 +76,7 @@ nav ul a:hover::after,nav ul a.on::after{width:100%}
 .scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:24px;height:38px;border:1.5px solid rgba(255,255,255,.3);border-radius:14px}
 .scroll-hint::after{content:'';position:absolute;left:50%;top:7px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:var(--cyan);animation:wheel 1.8s infinite}
 @keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
-
-/* ---------- SECTIONS ---------- */
+/* sections */
 section{padding:120px 5vw;scroll-margin-top:60px}
 .wrap{max-width:1180px;margin:0 auto}
 .sec-head{margin-bottom:56px}
@@ -100,8 +93,7 @@ h2 em{font-style:normal;color:var(--copper2)}
 .tilt::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.13),transparent 45%);opacity:0;transition:opacity .3s}
 .tilt:hover::after{opacity:1}
 .tilt:hover{border-color:rgba(77,227,255,.45);box-shadow:0 34px 60px -24px rgba(0,0,0,.8),0 0 44px -12px rgba(77,227,255,.4)}
-.z1{transform:translateZ(28px)} .z2{transform:translateZ(56px)}
-
+.z1{transform:translateZ(28px)}.z2{transform:translateZ(56px)}
 /* about */
 .about-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
 .about-card p{color:#c6cfdc;font-size:1.08rem;margin-bottom:14px}
@@ -126,7 +118,7 @@ h2 em{font-style:normal;color:var(--copper2)}
 .ic .ps{top:100%;left:14px;right:14px;height:22px}
 .ic .pn{bottom:100%;left:14px;right:14px;height:22px}
 .ic .pe,.ic .pw{top:14px;bottom:14px;width:22px;background:repeating-linear-gradient(180deg,#d3dae2 0 7px,transparent 7px 17px)}
-.ic .pe{left:100%} .ic .pw{right:100%}
+.ic .pe{left:100%}.ic .pw{right:100%}
 .ic-shadow{position:absolute;bottom:52px;width:280px;height:70px;border-radius:50%;background:radial-gradient(ellipse,rgba(77,227,255,.38),transparent 70%);filter:blur(12px);animation:shadow 6s ease-in-out infinite}
 @keyframes shadow{50%{transform:scale(.85);opacity:.6}}
 .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;perspective:1400px}
@@ -135,7 +127,6 @@ h2 em{font-style:normal;color:var(--copper2)}
 .step .n{font:600 .72rem var(--mono);color:var(--cyan);letter-spacing:.14em}
 .step .t{font-weight:600;margin-top:10px;line-height:1.35}
 .step::before{content:'';position:absolute;left:18px;right:18px;bottom:12px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--copper),transparent)}
-
 /* skills */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .ico{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;margin-bottom:22px;background:linear-gradient(145deg,rgba(77,227,255,.18),rgba(77,227,255,.03));border:1px solid rgba(77,227,255,.3);color:var(--cyan);box-shadow:0 12px 30px -10px rgba(77,227,255,.5)}
@@ -143,7 +134,6 @@ h2 em{font-style:normal;color:var(--copper2)}
 .skill h3{font-size:1.3rem;margin-bottom:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips span{font-size:.86rem;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#d5dce7}
-
 /* projects */
 .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
 .proj{padding:28px 28px 70px;overflow:hidden}
@@ -159,8 +149,7 @@ h2 em{font-style:normal;color:var(--copper2)}
 .trace .sig{stroke:var(--cyan);stroke-dasharray:18 170;stroke-dashoffset:188;opacity:0;filter:drop-shadow(0 0 4px var(--cyan))}
 .proj:hover .sig{opacity:1;animation:sig 1.3s linear infinite}
 @keyframes sig{to{stroke-dashoffset:0}}
-
-/* ---------- TOOLS ---------- */
+/* benches (tools + games) */
 .bench{max-width:1040px;margin:0 auto;border-radius:22px;border:1px solid var(--line);background:linear-gradient(155deg,rgba(24,35,56,.95),rgba(8,12,21,.97));box-shadow:0 50px 90px -40px rgba(0,0,0,.9),0 0 60px -30px rgba(77,227,255,.35);transform:perspective(1600px) rotateX(6deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);overflow:hidden}
 .bench:hover,.bench:focus-within{transform:none}
 .tabs{display:flex;gap:6px;padding:14px 14px 0;overflow-x:auto;border-bottom:1px solid var(--line);background:rgba(0,0,0,.25)}
@@ -175,13 +164,19 @@ h2 em{font-style:normal;color:var(--copper2)}
 .inp{display:flex;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#060a13;overflow:hidden;transition:border-color .2s,box-shadow .2s}
 .inp:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(77,227,255,.12)}
 .inp.bad{border-color:#ff7b7b}
+.inp.solved{border-color:rgba(46,229,157,.7);box-shadow:0 0 0 3px rgba(46,229,157,.12)}
+.inp.solved input::placeholder{color:var(--green);opacity:1;font-weight:600}
 .inp input,.inp select{flex:1;min-width:0;padding:11px 12px;background:none;border:0;color:var(--text);font:500 .98rem var(--mono);outline:none}
+.inp input::placeholder{color:#4f5a6b}
 .inp select{cursor:pointer}
 .inp select option{background:#0b111d;color:var(--text)}
 .inp .u{padding:0 12px;color:var(--muted);font:500 .85rem var(--mono)}
+.clr{align-self:stretch;padding:0 13px;background:none;border:0;border-left:1px solid rgba(255,255,255,.08);color:var(--muted);cursor:pointer;font-size:.85rem}
+.clr:hover{color:#ff7b7b}
+.hintbox{padding:12px 14px;margin-bottom:16px;border-radius:10px;border:1px dashed rgba(77,227,255,.3);background:rgba(77,227,255,.05);font:400 .8rem var(--mono);color:#bfe9f5;line-height:1.7}
 .lcd{border-radius:16px;padding:20px 22px;background:linear-gradient(180deg,#07130e,#040a07);border:1px solid rgba(46,229,157,.25);box-shadow:inset 0 2px 18px rgba(0,0,0,.8),0 0 30px -12px rgba(46,229,157,.35)}
 .lcd .lbl{font:400 .7rem var(--mono);letter-spacing:.16em;color:rgba(46,229,157,.6)}
-.lcd .big{font:600 clamp(1.6rem,3.6vw,2.4rem) var(--mono);color:var(--green);text-shadow:0 0 14px rgba(46,229,157,.55);line-height:1.2;margin:4px 0 12px;word-break:break-word}
+.lcd .big{font:600 clamp(1.5rem,3.4vw,2.3rem) var(--mono);color:var(--green);text-shadow:0 0 14px rgba(46,229,157,.55);line-height:1.2;margin:4px 0 12px;word-break:break-word}
 .lcd .rows{display:grid;gap:6px;font:400 .86rem var(--mono);color:#a6f5d2}
 .lcd .rows div{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed rgba(46,229,157,.15);padding-top:6px}
 .lcd .rows span{color:rgba(166,245,210,.6)}
@@ -195,9 +190,9 @@ h2 em{font-style:normal;color:var(--copper2)}
 .band i{width:24px;height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 -5px 6px rgba(0,0,0,.35)}
 .mini{display:flex;gap:8px;margin-top:16px}
 .mini .inp{flex:1}
-.note{font:400 .78rem var(--mono);color:#ffb08a;min-height:1.2em;margin-top:10px}
+.note{font:400 .8rem var(--mono);color:#ffb08a;min-height:1.2em;margin-top:10px;line-height:1.8}
+.note b{color:var(--green)}
 .formula{margin-top:16px;font:400 .8rem var(--mono);color:var(--muted);line-height:1.9}
-.formula b{color:var(--green)}
 .list{display:grid;gap:10px;margin-bottom:14px}
 .list .row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center}
 .list .row b{font:600 .8rem var(--mono);color:var(--cyan)}
@@ -205,8 +200,30 @@ h2 em{font-style:normal;color:var(--copper2)}
 .x:hover{color:#ff7b7b;border-color:#ff7b7b}
 .schem{width:100%;max-width:250px;display:block;margin:22px auto 0;color:var(--copper)}
 .schem text{font:500 12px var(--mono);fill:var(--text)}
-.schem .dim{fill:var(--muted)} .schem .hl{fill:var(--green)}
-
+.schem .dim{fill:var(--muted)}.schem .hl{fill:var(--green)}
+/* games */
+.game-hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font:400 .76rem var(--mono);letter-spacing:.14em;color:var(--muted);padding:0 4px 12px}
+.game-hud b{color:var(--copper2);font-weight:600;margin-left:8px}
+.game-screen,.quiz{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+#g-canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;background:#07160f;outline:none}
+.quiz{background:radial-gradient(ellipse at 50% 30%,#13233a,#060a13 75%);padding:22px 18px 26px;min-height:380px}
+.q-ask{text-align:center;font:500 .85rem var(--mono);color:var(--muted);margin-bottom:16px}
+.q-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:520px;margin:0 auto}
+.q-opt{padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font:600 1.05rem var(--mono);cursor:pointer;transition:transform .15s,border-color .2s,background .2s;box-shadow:0 5px 0 rgba(0,0,0,.5)}
+.q-opt:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.q-opt.ok{background:rgba(46,229,157,.18);border-color:var(--green);color:var(--green)}
+.q-opt.bad{background:rgba(255,107,107,.15);border-color:#ff6b6b;color:#ff9b9b;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.game-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,6,10,.78);backdrop-filter:blur(3px);text-align:center;padding:20px}
+.game-overlay h3{font:700 clamp(1.4rem,4vw,2.1rem) var(--mono);letter-spacing:.14em;color:var(--cyan);text-shadow:0 0 18px rgba(77,227,255,.6)}
+.game-overlay p{color:var(--muted);font-family:var(--mono);font-size:.85rem;max-width:420px}
+.dpad{display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px);gap:8px;justify-content:center;margin-top:14px}
+.dpad button{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font-size:1.1rem;touch-action:manipulation}
+.dpad [data-dir=up]{grid-column:2}
+.dpad [data-dir=left]{grid-column:1;grid-row:2}
+.dpad [data-dir=down]{grid-column:2;grid-row:2}
+.dpad [data-dir=right]{grid-column:3;grid-row:2}
+@media (hover:none){.dpad{display:grid}}
 /* journey */
 .timeline{position:relative;max-width:840px;margin:0 auto;padding-left:46px}
 .timeline::before{content:'';position:absolute;left:13px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--cyan),var(--copper) 70%,transparent);box-shadow:0 0 12px rgba(77,227,255,.5)}
@@ -218,7 +235,6 @@ h2 em{font-style:normal;color:var(--copper2)}
 .tl-kind{font:400 .7rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .tl-item h3{font-size:1.3rem;margin-top:6px}
 .tl-place{color:var(--muted)}
-
 /* contact */
 .contact-card{padding:56px;text-align:center;overflow:hidden}
 .contact-card::before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(77,227,255,.08),transparent 30%,rgba(233,165,75,.08),transparent 60%);animation:spin 14s linear infinite;pointer-events:none}
@@ -237,24 +253,18 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
 .foot .mono{font-family:var(--mono)}
 .foot a{text-decoration:none}
 .foot a:hover{color:var(--cyan)}
-
-/* responsive */
 @media (max-width:980px){.about-grid{grid-template-columns:1fr}.flow{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr}}
-@media (max-width:860px){.hero{align-items:flex-start;padding-top:120px}.hero-inner{transform:none}.tool-grid{grid-template-columns:1fr}.bench{transform:none}.panel{padding:22px}}
+@media (max-width:860px){.hero{align-items:flex-start;padding-top:120px}.hero-inner{transform:none}.tool-grid{grid-template-columns:1fr}.bench{transform:none}.panel{padding:20px}}
 @media (max-width:640px){
-  nav ul{gap:14px} nav ul a{font-size:.78rem} .logo .full{display:none} nav ul li.hide-sm{display:none}
+  nav ul{gap:13px} nav ul a{font-size:.78rem} .logo .full{display:none} nav ul li.hide-sm{display:none}
   section{padding:90px 6vw}.flow{grid-template-columns:repeat(2,1fr)}.step{transform:none}
-  .contact-card{padding:36px 22px}.stat{min-width:0;flex:1}
+  .contact-card{padding:36px 22px}.stat{min-width:0;flex:1}.q-opts{grid-template-columns:1fr 1fr}
 }
-@media (prefers-reduced-motion:reduce){
-  .reveal{opacity:1;transform:none;transition:none}
-  .ic,.ic-float,.ic-shadow,.contact-card::before{animation:none}
-}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.ic,.ic-float,.ic-shadow,.contact-card::before{animation:none}}
 </style>
 </head>
 <body>
 
-<!-- LOADING SCREEN -->
 <div id="boot" class="boot" aria-hidden="true">
   <div class="boot-box">
     <div class="boot-log" id="boot-log"></div>
@@ -274,7 +284,8 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
     <li class="hide-sm"><a href="#skills">Skills</a></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#tools">Tools</a></li>
-    <li><a href="#journey">Journey</a></li>
+    <li><a href="#games">Games</a></li>
+    <li class="hide-sm"><a href="#journey">Journey</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 </nav>
@@ -323,17 +334,16 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
     <div class="proj-grid" id="proj-grid"></div>
   </div></section>
 
-  <!-- TOOLS -->
   <section id="tools"><div class="wrap">
     <div class="sec-head reveal"><span class="idx">04 / TOOLS</span><h2>Bench <em>calculators</em>.</h2>
       <p class="sub-note">The quick maths I use on every board. Values accept 4.7k, 4k7, 2R2, 100n, 2u2, 10m (milli) and 10M (mega).</p></div>
     <div class="reveal"><div class="bench">
       <div class="tabs" role="tablist">
-        <button class="tab on" data-tab="cc" type="button" role="tab"><b>01</b>Resistor color code</button>
-        <button class="tab" data-tab="vd" type="button" role="tab"><b>02</b>Voltage divider</button>
-        <button class="tab" data-tab="spR" type="button" role="tab"><b>03</b>Resistor series / parallel</button>
-        <button class="tab" data-tab="spL" type="button" role="tab"><b>04</b>Inductor series / parallel</button>
-        <button class="tab" data-tab="spC" type="button" role="tab"><b>05</b>Capacitor series / parallel</button>
+        <button class="tab on" data-tab="tool-cc" type="button"><b>01</b>Resistor color code</button>
+        <button class="tab" data-tab="tool-vd" type="button"><b>02</b>Voltage divider</button>
+        <button class="tab" data-tab="tool-spR" type="button"><b>03</b>Resistor series / parallel</button>
+        <button class="tab" data-tab="tool-spL" type="button"><b>04</b>Inductor series / parallel</button>
+        <button class="tab" data-tab="tool-spC" type="button"><b>05</b>Capacitor series / parallel</button>
       </div>
       <div class="panel" id="tool-cc"></div>
       <div class="panel" id="tool-vd" hidden></div>
@@ -343,14 +353,42 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
     </div></div>
   </div></section>
 
+  <section id="games"><div class="wrap">
+    <div class="sec-head reveal"><span class="idx">05 / GAMES</span><h2>Take a <em>break</em>.</h2>
+      <p class="sub-note">Two quick hardware games. Your best scores are saved in this browser.</p></div>
+    <div class="reveal"><div class="bench">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="game-quiz" type="button"><b>01</b>Color Code Rush</button>
+        <button class="tab" data-tab="game-snake" type="button"><b>02</b>Trace Runner</button>
+      </div>
+      <div class="panel" id="game-quiz">
+        <div class="game-hud"><span>SCORE<b id="q-score">0</b></span><span>STREAK<b id="q-streak">0</b></span><span>TIME<b id="q-time">60</b></span><span>BEST<b id="q-best">0</b></span></div>
+        <div class="quiz">
+          <div id="q-svg"></div>
+          <p class="q-ask">What is this resistor's value?</p>
+          <div class="q-opts" id="q-opts"></div>
+          <div class="game-overlay" id="q-overlay"><h3 id="q-title">COLOR CODE RUSH</h3><p id="q-msg">Read the bands, pick the right value. 60 seconds. Answers in a row give a bonus.</p><button class="btn primary" id="q-start" type="button">Start ▶</button></div>
+        </div>
+      </div>
+      <div class="panel" id="game-snake" hidden>
+        <div class="game-hud"><span>SCORE<b id="g-score">0</b></span><span>BEST<b id="g-best">0</b></span><span>SPEED<b id="g-speed">1</b></span></div>
+        <div class="game-screen">
+          <canvas id="g-canvas" tabindex="0" aria-label="Trace Runner game"></canvas>
+          <div class="game-overlay" id="g-overlay"><h3 id="g-title">TRACE RUNNER</h3><p id="g-msg">Steer the copper trace to each part. Arrow keys / WASD, or swipe on a phone.</p><button class="btn primary" id="g-start" type="button">Start ▶</button></div>
+        </div>
+        <div class="dpad"><button type="button" data-dir="up">▲</button><button type="button" data-dir="left">◀</button><button type="button" data-dir="down">▼</button><button type="button" data-dir="right">▶</button></div>
+      </div>
+    </div></div>
+  </div></section>
+
   <section id="journey"><div class="wrap">
-    <div class="sec-head reveal"><span class="idx">05 / JOURNEY</span><h2>The <em>signal path</em> so far.</h2></div>
+    <div class="sec-head reveal"><span class="idx">06 / JOURNEY</span><h2>The <em>signal path</em> so far.</h2></div>
     <div class="timeline" id="timeline"></div>
   </div></section>
 
   <section id="contact"><div class="wrap">
     <div class="reveal"><div class="tilt card contact-card" data-max="3">
-      <span class="idx z1">06 / CONTACT</span>
+      <span class="idx z1">07 / CONTACT</span>
       <h2 class="z2">Have a board that needs to <em>ship</em>?</h2>
       <p class="z1">Questions about a design, a role, or a product idea: reach out and let's talk hardware.</p>
       <div class="contact-grid z1" id="contact-links"></div>
@@ -378,6 +416,7 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   const pad = n => String(n).padStart(2, '0');
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   const projects = P.projects || [];
 
   /* ---------- LOADING SCREEN ---------- */
@@ -397,10 +436,7 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
       ['hl', '> launching portfolio', false]
     ];
     let i = 0, done = false;
-    const finish = () => {
-      if (done) return; done = true; fill.style.width = '100%';
-      setTimeout(() => { el.classList.add('done'); document.body.classList.remove('locked'); setTimeout(() => el.remove(), 700); }, 220);
-    };
+    const finish = () => { if (done) return; done = true; fill.style.width = '100%'; setTimeout(() => { el.classList.add('done'); document.body.classList.remove('locked'); setTimeout(() => el.remove(), 700); }, 220); };
     (function next() {
       if (done) return;
       if (i >= L.length) { setTimeout(finish, 380); return; }
@@ -414,7 +450,7 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
     addEventListener('keydown', finish, { once: true });
   })();
 
-  /* ---------- HERO ---------- */
+  /* ---------- HERO / ABOUT / SKILLS / PROJECTS / JOURNEY / CONTACT ---------- */
   const parts = String(P.name || '').trim().split(/\s+/);
   const first = parts.shift() || '', last = parts.join(' ');
   $('#h-name').innerHTML = '<span class="h3d">' + esc(first) + '</span>' + (last ? '<span class="h3d alt">' + esc(last) + '</span>' : '');
@@ -424,7 +460,6 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   $('#f-name').textContent = P.name || '';
   $('#yr').textContent = new Date().getFullYear();
   $('#stats').innerHTML = (P.stats || []).map(s => '<div class="stat"><div class="num" data-v="' + esc(s.value) + '">' + esc(s.value) + '</div><div class="lbl">' + esc(s.label) + '</div></div>').join('');
-
   const steps = (P.workflow && P.workflow.length) ? P.workflow : ['Component selection', 'Schematic', 'PCB layout', 'Testing', 'Production'];
   const term = $('#term-text');
   if (reduce) term.textContent = steps.join(' → ');
@@ -437,8 +472,6 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
       setTimeout(type, del ? 26 : 60);
     })();
   }
-
-  /* ---------- ABOUT ---------- */
   const about = Array.isArray(P.about) ? P.about : String(P.about || '').split(/\n\s*\n/);
   $('#about-text').innerHTML = about.filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('');
   const meta = [];
@@ -447,31 +480,22 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   (P.stats || []).forEach(s => meta.push('<span class="pill">' + esc(s.value) + ' ' + esc(s.label) + '</span>'));
   $('#about-meta').innerHTML = meta.join('');
   $('#flow').innerHTML = steps.map((s, i) => '<div class="step"><span class="n">STEP ' + pad(i + 1) + '</span><div class="t">' + esc(s) + '</div></div>').join('');
-
-  /* ---------- SKILLS ---------- */
   const icons = [
     '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
     '<svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>',
     '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'
   ];
   $('#skills-grid').innerHTML = (P.skills || []).map((g, i) =>
-    '<div class="reveal" style="--d:' + (i * 110) + 'ms"><article class="tilt card skill"><div class="ico z2">' + icons[i % icons.length] + '</div><h3 class="z1">' + esc(g.group) + '</h3><div class="chips z1">' +
+    '<div class="reveal" style="--d:' + (i * 110) + 'ms"><article class="tilt card skill"><div class="ico z2">' + icons[i % 3] + '</div><h3 class="z1">' + esc(g.group) + '</h3><div class="chips z1">' +
     list(g.items).map(x => '<span>' + esc(x) + '</span>').join('') + '</div></article></div>').join('');
-
-  /* ---------- PROJECTS ---------- */
   const trace = '<svg class="trace" viewBox="0 0 140 60" aria-hidden="true"><path class="base" d="M2 50 H50 L70 30 H124"/><path class="sig" d="M2 50 H50 L70 30 H124"/><circle cx="130" cy="30" r="5"/><circle cx="50" cy="50" r="2.5"/></svg>';
   $('#proj-grid').innerHTML = projects.map((p, i) =>
     '<div class="reveal" style="--d:' + ((i % 3) * 90) + 'ms"><article class="tilt card proj"><div class="proj-top z1"><span class="ref">PCB-' + pad(i + 1) + '</span>' +
     (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '') + '</div><h3 class="z2">' + esc(p.name) + '</h3><p class="z1">' + esc(p.description) + '</p>' + trace + '</article></div>').join('');
-
-  /* ---------- JOURNEY ---------- */
-  const tl = (P.experience || []).map(e => Object.assign({}, e, { kind: 'Work', cls: '' }))
-    .concat((P.education || []).map(e => Object.assign({}, e, { kind: 'Education', cls: 'edu' })));
+  const tl = (P.experience || []).map(e => Object.assign({}, e, { kind: 'Work', cls: '' })).concat((P.education || []).map(e => Object.assign({}, e, { kind: 'Education', cls: 'edu' })));
   $('#timeline').innerHTML = tl.map((e, i) =>
     '<div class="tl-item reveal ' + e.cls + '" style="--d:' + (i * 80) + 'ms"><div class="tilt card" data-max="4"><div class="tl-head z1"><span class="tl-period">' + esc(e.period) + '</span><span class="tl-kind">' + e.kind + '</span></div><h3 class="z2">' +
     esc(e.role) + '</h3>' + (e.place ? '<div class="tl-place z1">' + esc(e.place) + '</div>' : '') + '</div></div>').join('');
-
-  /* ---------- CONTACT ---------- */
   const I = {
     mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
     phone: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
@@ -485,10 +509,8 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   if (P.linkedin) links.push(['LINKEDIN', pretty(P.linkedin).replace(/^linkedin\.com\/in\//, ''), P.linkedin, I.in]);
   if (P.github) links.push(['GITHUB', pretty(P.github).replace(/^github\.com\//, '@'), P.github, I.gh]);
   if (P.website) links.push(['WEBSITE', pretty(P.website), P.website, I.web]);
-  $('#contact-links').innerHTML = links.map(l => {
-    const ext = /^https?:/.test(l[2]) ? ' target="_blank" rel="noopener"' : '';
-    return '<a class="c-item" href="' + esc(l[2]) + '"' + ext + '><span class="c-ico">' + l[3] + '</span><span><small>' + l[0] + '</small><b>' + esc(l[1]) + '</b></span></a>';
-  }).join('');
+  $('#contact-links').innerHTML = links.map(l => '<a class="c-item" href="' + esc(l[2]) + '"' + (/^https?:/.test(l[2]) ? ' target="_blank" rel="noopener"' : '') +
+    '><span class="c-ico">' + l[3] + '</span><span><small>' + l[0] + '</small><b>' + esc(l[1]) + '</b></span></a>').join('');
   if (P.email) {
     $('#contact-actions').innerHTML = '<a class="btn primary" href="mailto:' + esc(P.email) + '">Say hello →</a><button class="btn ghost" id="copy-email" type="button">Copy email</button>';
     $('#copy-email').addEventListener('click', e => {
@@ -497,12 +519,10 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
     });
   }
 
-  /* =====================================================
-     TOOLS
-     ===================================================== */
+  /* =================== SHARED HELPERS =================== */
   const PFX = { p: 1e-12, n: 1e-9, u: 1e-6, 'µ': 1e-6, m: 1e-3, '': 1, r: 1, R: 1, k: 1e3, K: 1e3, M: 1e6, G: 1e9 };
   function parseVal(str) {
-    let s = String(str || '').trim().replace(/\s+/g, '').replace(/μ/g, 'µ').replace(/(ohms?|Ω|H|F|V|A)$/i, '');
+    const s = String(str || '').trim().replace(/\s+/g, '').replace(/μ/g, 'µ').replace(/(ohms?|Ω|H|F|V|A)$/i, '');
     let m = /^(\d+)([pnuµmrRkKMG])(\d+)$/.exec(s);
     if (m) return parseFloat(m[1] + '.' + m[3]) * PFX[m[2]];
     m = /^(\d*\.?\d+(?:e[-+]?\d+)?)([pnuµmrRkKMG]?)$/.exec(s);
@@ -512,8 +532,7 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   function fmt(v, u) {
     if (!isFinite(v)) return '—';
     if (v === 0) return '0 ' + u;
-    const a = Math.abs(v);
-    const S = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
+    const a = Math.abs(v), S = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
     for (let i = 0; i < S.length; i++) if (a >= S[i][0] * 0.99995) return +(v / S[i][0]).toPrecision(4) + ' ' + S[i][1] + u;
     return v.toExponential(3) + ' ' + u;
   }
@@ -525,22 +544,40 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
     E24.forEach(e => { const d = Math.abs(Math.log(n / e)); if (d < err) { err = d; best = e; } });
     return best * dec;
   }
-  function field(id, label, val, unit) {
-    return '<div class="field"><label for="' + id + '">' + label + '</label><div class="inp"><input id="' + id + '" value="' + val + '" autocomplete="off" spellcheck="false"><span class="u">' + unit + '</span></div></div>';
-  }
   const flag = (sel, ok) => $(sel).parentElement.classList.toggle('bad', !ok);
 
-  /* Tabs */
-  $$('.tab').forEach(t => t.addEventListener('click', () => {
-    $$('.tab').forEach(x => x.classList.toggle('on', x === t));
-    $$('.bench .panel').forEach(p => { p.hidden = p.id !== 'tool-' + t.dataset.tab; });
-  }));
+  /* Tabs (separate for each bench) */
+  $$('.bench').forEach(b => {
+    const tabs = $$('.tab', b);
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.toggle('on', x === t));
+      $$('.panel', b).forEach(p => { p.hidden = p.id !== t.dataset.tab; });
+      document.dispatchEvent(new CustomEvent('panelchange', { detail: t.dataset.tab }));
+    }));
+  });
 
-  /* ---- 1. Resistor color code ---- */
+  /* Resistor drawing (used by tool + game) */
   const COLS = [['black', '#151515'], ['brown', '#7b4a1e'], ['red', '#d42a2a'], ['orange', '#f07b16'], ['yellow', '#f3d21b'],
                 ['green', '#1f9d4c'], ['blue', '#2366d1'], ['violet', '#8a3fd1'], ['grey', '#8c8c8c'], ['white', '#f4f4f4']];
   const HEX = { gold: '#d4af37', silver: '#c0c0c0', none: '' };
   COLS.forEach(c => { HEX[c[0]] = c[1]; });
+  const BODY = 'M90 26H118C128 26 128 34 138 34H282C292 34 292 26 302 26H330C350 26 352 40 352 60C352 80 350 94 330 94H302C292 94 292 86 282 86H138C128 86 128 94 118 94H90C70 94 68 80 68 60C68 40 70 26 90 26Z';
+  function resSVG(id) {
+    return '<svg class="res-svg" viewBox="0 0 420 120" role="img" aria-label="Resistor with colour bands"><defs>' +
+      '<linearGradient id="' + id + '-lead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f7"/><stop offset=".5" stop-color="#9aa3ad"/><stop offset="1" stop-color="#5c636b"/></linearGradient>' +
+      '<linearGradient id="' + id + '-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>' +
+      '<clipPath id="' + id + '-clip"><path d="' + BODY + '"/></clipPath></defs>' +
+      '<rect x="0" y="56" width="420" height="8" rx="4" fill="url(#' + id + '-lead)"/>' +
+      '<path id="' + id + '-body" d="' + BODY + '" fill="#d8bf8c"/>' +
+      '<g clip-path="url(#' + id + '-clip)"><g id="' + id + '-bands"></g><path d="' + BODY + '" fill="url(#' + id + '-shade)"/></g></svg>';
+  }
+  function paintRes(id, bands, n) {
+    const pos = { 4: [96, 150, 182, 318], 5: [92, 140, 168, 196, 318], 6: [90, 136, 162, 188, 300, 326] }[n], w = n === 6 ? 14 : 16;
+    $('#' + id + '-bands').innerHTML = bands.map((c, i) => HEX[c] ? '<rect x="' + pos[i] + '" y="20" width="' + w + '" height="80" fill="' + HEX[c] + '"/>' : '').join('');
+    $('#' + id + '-body').setAttribute('fill', n === 4 ? '#d8bf8c' : '#7fb0e0');
+  }
+
+  /* =================== TOOL 1: COLOR CODE =================== */
   const DIG = COLS.map((c, i) => [c[0], i]);
   const MULT = DIG.concat([['gold', -1], ['silver', -2]]);
   const TOL = [['brown', 1], ['red', 2], ['green', 0.5], ['blue', 0.25], ['violet', 0.1], ['grey', 0.05], ['gold', 5], ['silver', 10], ['none', 20]];
@@ -550,30 +587,17 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   const fmtMult = e => e === -1 ? '0.1' : e === -2 ? '0.01' : short(Math.pow(10, e));
   const st = { n: 4, d: ['yellow', 'violet', 'black'], m: 'red', t: 'gold', tc: 'brown' };
   const nd = () => (st.n === 4 ? 2 : 3);
-  const BODY = 'M90 26H118C128 26 128 34 138 34H282C292 34 292 26 302 26H330C350 26 352 40 352 60C352 80 350 94 330 94H302C292 94 292 86 282 86H138C128 86 128 94 118 94H90C70 94 68 80 68 60C68 40 70 26 90 26Z';
-
   $('#tool-cc').innerHTML =
     '<div class="seg" id="cc-n"><button type="button" data-n="4" class="on">4 band</button><button type="button" data-n="5">5 band</button><button type="button" data-n="6">6 band</button></div>' +
-    '<svg class="res-svg" viewBox="0 0 420 120" role="img" aria-label="Resistor with colour bands"><defs>' +
-      '<linearGradient id="rg-lead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f7"/><stop offset=".5" stop-color="#9aa3ad"/><stop offset="1" stop-color="#5c636b"/></linearGradient>' +
-      '<linearGradient id="rg-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>' +
-      '<clipPath id="rg-clip"><path d="' + BODY + '"/></clipPath></defs>' +
-      '<rect x="0" y="56" width="420" height="8" rx="4" fill="url(#rg-lead)"/>' +
-      '<path id="rb-body" d="' + BODY + '" fill="#d8bf8c"/>' +
-      '<g clip-path="url(#rg-clip)"><g id="rb-bands"></g><path d="' + BODY + '" fill="url(#rg-shade)"/></g></svg>' +
+    resSVG('rb') +
     '<div class="tool-grid"><div><div class="bands" id="cc-bands"></div>' +
-      '<div class="mini"><div class="inp"><input id="cc-val" placeholder="Value → bands, e.g. 4.7k" autocomplete="off" spellcheck="false"><span class="u">Ω</span></div><button class="btn primary sm" id="cc-set" type="button">Set</button></div>' +
-      '<p class="note" id="cc-note"></p></div>' +
+    '<div class="mini"><div class="inp"><input id="cc-val" placeholder="Value → bands, e.g. 4.7k" autocomplete="off" spellcheck="false"><span class="u">Ω</span></div><button class="btn primary sm" id="cc-set" type="button">Set</button></div>' +
+    '<p class="note" id="cc-note"></p></div>' +
     '<div class="lcd"><div class="lbl">RESISTANCE</div><div class="big" id="cc-out">—</div><div class="rows" id="cc-rows"></div></div></div>';
-
-  function ccValue() {
-    const digits = st.d.slice(0, nd()).map(c => look(DIG, c)).join('');
-    return parseInt(digits, 10) * Math.pow(10, look(MULT, st.m));
-  }
+  function ccValue() { return parseInt(st.d.slice(0, nd()).map(c => look(DIG, c)).join(''), 10) * Math.pow(10, look(MULT, st.m)); }
   function bandRow(label, key, arr, val, show) {
     return '<div class="band"><i data-sw="' + key + '"></i><div class="inp"><select data-k="' + key + '" aria-label="' + label + '">' +
-      arr.map(o => '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + label + ': ' + capz(o[0]) + ' (' + show(o[1]) + ')</option>').join('') +
-      '</select></div></div>';
+      arr.map(o => '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + label + ': ' + capz(o[0]) + ' (' + show(o[1]) + ')</option>').join('') + '</select></div></div>';
   }
   function ccControls() {
     if (st.n !== 4 && st.t === 'none') st.t = 'gold';
@@ -582,8 +606,7 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
     h += bandRow('Multiplier', 'm', MULT, st.m, v => '×' + fmtMult(v));
     h += bandRow('Tolerance', 't', st.n === 4 ? TOL : TOL.slice(0, -1), st.t, v => '±' + v + '%');
     if (st.n === 6) h += bandRow('Temp. coeff.', 'tc', TCR, st.tc, v => v + ' ppm/K');
-    $('#cc-bands').innerHTML = h;
-    ccUpdate();
+    $('#cc-bands').innerHTML = h; ccUpdate();
   }
   function ccUpdate() {
     $$('#cc-bands [data-sw]').forEach(sw => {
@@ -591,15 +614,10 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
       sw.style.background = HEX[c] || 'transparent'; sw.style.borderStyle = c === 'none' ? 'dashed' : 'solid';
     });
     const bands = st.d.slice(0, nd()).concat([st.m, st.t]).concat(st.n === 6 ? [st.tc] : []);
-    const pos = { 4: [96, 150, 182, 318], 5: [92, 140, 168, 196, 318], 6: [90, 136, 162, 188, 300, 326] }[st.n];
-    const w = st.n === 6 ? 14 : 16;
-    $('#rb-bands').innerHTML = bands.map((c, i) => HEX[c] ? '<rect x="' + pos[i] + '" y="20" width="' + w + '" height="80" fill="' + HEX[c] + '"/>' : '').join('');
-    $('#rb-body').setAttribute('fill', st.n === 4 ? '#d8bf8c' : '#7fb0e0');
+    paintRes('rb', bands, st.n);
     const v = ccValue(), tol = look(TOL, st.t);
     $('#cc-out').textContent = fmt(v, 'Ω') + ' ±' + tol + '%';
-    let rows = '<div><span>Minimum</span>' + fmt(v * (1 - tol / 100), 'Ω') + '</div>' +
-               '<div><span>Maximum</span>' + fmt(v * (1 + tol / 100), 'Ω') + '</div>' +
-               '<div><span>Bands</span>' + bands.map(capz).join(' · ') + '</div>';
+    let rows = '<div><span>Minimum</span>' + fmt(v * (1 - tol / 100), 'Ω') + '</div><div><span>Maximum</span>' + fmt(v * (1 + tol / 100), 'Ω') + '</div><div><span>Bands</span>' + bands.map(capz).join(' · ') + '</div>';
     if (st.n === 6) rows += '<div><span>Temp. coeff.</span>' + look(TCR, st.tc) + ' ppm/K</div>';
     $('#cc-rows').innerHTML = rows;
     $('#cc-note').textContent = st.d[0] === 'black' ? 'Note: a black first band is unusual on real resistors.' : '';
@@ -607,8 +625,7 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   function setFromValue(v, quiet) {
     const k = nd();
     if (!(v > 0)) { if (!quiet) $('#cc-note').textContent = 'Enter a value like 4.7k, 4k7, 220 or 1M.'; return false; }
-    let exp = Math.floor(Math.log10(v) + 1e-9) - (k - 1);
-    let n = Math.round(v / Math.pow(10, exp));
+    let exp = Math.floor(Math.log10(v) + 1e-9) - (k - 1), n = Math.round(v / Math.pow(10, exp));
     if (n >= Math.pow(10, k)) { n = Math.round(n / 10); exp++; }
     if (exp < -2 || exp > 9) { if (!quiet) $('#cc-note').textContent = 'That value is outside the colour-code range.'; return false; }
     String(n).padStart(k, '0').split('').forEach((d, i) => { st.d[i] = COLS[+d][0]; });
@@ -622,8 +639,7 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   });
   $('#cc-n').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    const v = ccValue();
-    st.n = +b.dataset.n;
+    const v = ccValue(); st.n = +b.dataset.n;
     $$('#cc-n button').forEach(x => x.classList.toggle('on', x === b));
     setFromValue(v, true); ccControls();
   });
@@ -637,94 +653,118 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   $('#cc-val').addEventListener('keydown', e => { if (e.key === 'Enter') $('#cc-set').click(); });
   ccControls();
 
-  /* ---- 2. Voltage divider ---- */
+  /* =================== TOOL 2: VOLTAGE DIVIDER (solve any one) =================== */
+  const VK = ['vin', 'r1', 'r2', 'vout'], VU = { vin: 'V', r1: 'Ω', r2: 'Ω', vout: 'V' }, VN = { vin: 'Vin', r1: 'R1', r2: 'R2', vout: 'Vout' };
+  const VDEF = { vin: '12', r1: '10k', r2: '3.3k', vout: '' };
+  const vf = k => $('#vd-' + k);
+  const par = (a, b) => isFinite(b) ? a * b / (a + b) : a;
+  function vfield(k, label) {
+    return '<div class="field"><label for="vd-' + k + '">' + label + '</label><div class="inp"><input id="vd-' + k + '" value="' + VDEF[k] + '" autocomplete="off" spellcheck="false">' +
+      '<span class="u">' + VU[k] + '</span><button class="clr" type="button" data-clr="' + k + '" aria-label="Clear ' + label + '" title="Clear: solve this one">✕</button></div></div>';
+  }
   const schem =
     '<svg class="schem" viewBox="0 0 240 270" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">' +
-    '<circle cx="60" cy="16" r="5"/><path d="M60 21V48l-12 6 24 12-24 12 24 12-24 12 12 6v32"/>' +
-    '<path d="M60 140h96"/><circle cx="161" cy="140" r="5"/>' +
-    '<path d="M60 140v20l-12 6 24 12-24 12 24 12-24 12 12 6v28"/>' +
-    '<path d="M40 248h40M47 255h26M54 262h12"/></g><circle cx="60" cy="140" r="4" fill="currentColor"/>' +
+    '<circle cx="60" cy="16" r="5"/><path d="M60 21V48l-12 6 24 12-24 12 24 12-24 12 12 6v32"/><path d="M60 140h96"/><circle cx="161" cy="140" r="5"/>' +
+    '<path d="M60 140v20l-12 6 24 12-24 12 24 12-24 12 12 6v28"/><path d="M40 248h40M47 255h26M54 262h12"/></g><circle cx="60" cy="140" r="4" fill="currentColor"/>' +
     '<text x="74" y="20" id="vd-t-vin">Vin</text><text x="84" y="80" class="dim">R1</text><text x="84" y="96" id="vd-t-r1"></text>' +
     '<text x="84" y="190" class="dim">R2</text><text x="84" y="206" id="vd-t-r2"></text><text x="140" y="128" class="hl" id="vd-t-vout">Vout</text></svg>';
   $('#tool-vd').innerHTML =
     '<div class="tool-grid"><div>' +
-      field('vd-vin', 'Input voltage (Vin)', '12', 'V') +
-      field('vd-r1', 'R1 (top resistor)', '10k', 'Ω') +
-      field('vd-r2', 'R2 (bottom resistor)', '3.3k', 'Ω') +
-      field('vd-rl', 'Load on output (optional)', '', 'Ω') +
-      field('vd-target', 'Find R2 for a target Vout', '', 'V') +
-      '<p class="formula" id="vd-find"></p>' +
-    '</div><div><div class="lcd"><div class="lbl">OUTPUT VOLTAGE</div><div class="big" id="vd-out">—</div><div class="rows" id="vd-rows"></div></div>' + schem + '</div></div>';
-  function vdCalc() {
-    const vin = parseVal($('#vd-vin').value), r1 = parseVal($('#vd-r1').value), r2 = parseVal($('#vd-r2').value);
-    const rlS = $('#vd-rl').value.trim(), rl = rlS ? parseVal(rlS) : Infinity;
-    flag('#vd-vin', !isNaN(vin)); flag('#vd-r1', r1 > 0); flag('#vd-r2', r2 > 0); flag('#vd-rl', !rlS || rl > 0);
-    const f = $('#vd-find');
-    if (isNaN(vin) || !(r1 > 0) || !(r2 > 0) || !(rl > 0)) { $('#vd-out').textContent = '—'; $('#vd-rows').innerHTML = ''; f.textContent = ''; return; }
-    const r2e = isFinite(rl) ? r2 * rl / (r2 + rl) : r2, i = vin / (r1 + r2e), vout = i * r2e;
-    $('#vd-out').textContent = fmt(vout, 'V');
-    let rows = '<div><span>Ratio Vout / Vin</span>' + (r2e / (r1 + r2e)).toFixed(4) + '</div>' +
-               '<div><span>Divider current</span>' + fmt(i, 'A') + '</div>' +
-               '<div><span>Power in R1</span>' + fmt(i * i * r1, 'W') + '</div>' +
-               '<div><span>Power in R2</span>' + fmt(vout * vout / r2, 'W') + '</div>';
-    if (isFinite(rl)) rows += '<div><span>Vout without load</span>' + fmt(vin * r2 / (r1 + r2), 'V') + '</div><div><span>Load current</span>' + fmt(vout / rl, 'A') + '</div>';
+    '<div class="hintbox">Fill any <b>3</b> of Vin, R1, R2, Vout and leave <b>1</b> empty. The empty one is solved (shown in green). Press ✕ on a box to solve that one instead.</div>' +
+    vfield('vin', 'Input voltage (Vin)') + vfield('r1', 'R1 (top resistor)') + vfield('r2', 'R2 (bottom resistor)') + vfield('vout', 'Output voltage (Vout)') +
+    '<div class="field"><label for="vd-rl">Load on output (optional)</label><div class="inp"><input id="vd-rl" value="" placeholder="none" autocomplete="off" spellcheck="false"><span class="u">Ω</span></div></div>' +
+    '<button class="btn ghost sm" type="button" id="vd-reset">Reset example</button>' +
+    '<p class="note" id="vd-msg"></p>' +
+    '</div><div><div class="lcd"><div class="lbl" id="vd-lbl">SOLVED</div><div class="big" id="vd-out">—</div><div class="rows" id="vd-rows"></div></div>' + schem + '</div></div>';
+  function vdShow(v, k, rl) {
+    const r2e = par(v.r2, rl), i = v.vin / (v.r1 + r2e), vo = i * r2e;
+    $('#vd-lbl').textContent = k ? 'SOLVED · ' + VN[k].toUpperCase() : 'CHECK · VOUT FROM VIN, R1, R2';
+    $('#vd-out').textContent = k ? VN[k] + ' = ' + fmt(v[k], VU[k]) : fmt(vo, 'V');
+    let rows = '<div><span>Vin</span>' + fmt(v.vin, 'V') + '</div><div><span>R1</span>' + fmt(v.r1, 'Ω') + '</div><div><span>R2</span>' + fmt(v.r2, 'Ω') + '</div>' +
+      '<div><span>Vout</span>' + fmt(vo, 'V') + '</div><div><span>Ratio Vout / Vin</span>' + (r2e / (v.r1 + r2e)).toFixed(4) + '</div>' +
+      '<div><span>Divider current</span>' + fmt(i, 'A') + '</div><div><span>Power in R1</span>' + fmt(i * i * v.r1, 'W') + '</div><div><span>Power in R2</span>' + fmt(vo * vo / v.r2, 'W') + '</div>';
+    if (isFinite(rl)) rows += '<div><span>Load current</span>' + fmt(vo / rl, 'A') + '</div>';
     $('#vd-rows').innerHTML = rows;
-    $('#vd-t-vin').textContent = 'Vin = ' + fmt(vin, 'V');
-    $('#vd-t-r1').textContent = fmt(r1, 'Ω'); $('#vd-t-r2').textContent = fmt(r2, 'Ω');
-    $('#vd-t-vout').textContent = fmt(vout, 'V');
-    const tS = $('#vd-target').value.trim(), vt = parseVal(tS);
-    flag('#vd-target', !tS || (vt > 0 && vt < vin));
-    if (!tS) f.innerHTML = 'Type a target voltage to get R2 and the nearest standard E24 value.';
-    else if (!(vt > 0) || vt >= vin) f.textContent = 'The target must be between 0 and Vin.';
-    else {
-      const r2t = r1 * vt / (vin - vt), e = nearestE24(r2t), ve = vin * e / (r1 + e);
-      f.innerHTML = 'Exact R2 = ' + fmt(r2t, 'Ω') + '<br>Nearest E24: <b>' + fmt(e, 'Ω') + '</b> → Vout = ' + fmt(ve, 'V') +
-        ' &nbsp;<button class="btn ghost sm" type="button" id="vd-use" data-v="' + e + '">Use it</button>';
-    }
+    $('#vd-t-vin').textContent = 'Vin = ' + fmt(v.vin, 'V');
+    $('#vd-t-r1').textContent = fmt(v.r1, 'Ω'); $('#vd-t-r2').textContent = fmt(v.r2, 'Ω'); $('#vd-t-vout').textContent = fmt(vo, 'V');
   }
-  $('#tool-vd').addEventListener('input', vdCalc);
-  $('#tool-vd').addEventListener('click', e => {
-    const b = e.target.closest('#vd-use'); if (!b) return;
-    $('#vd-r2').value = short(+b.dataset.v); vdCalc();
+  function vdSolve() {
+    const v = {}, blanks = []; let bad = false;
+    VK.forEach(k => {
+      const el = vf(k), s = el.value.trim();
+      el.parentElement.classList.remove('solved'); el.placeholder = 'leave empty to solve';
+      if (!s) { blanks.push(k); el.parentElement.classList.remove('bad'); return; }
+      const x = parseVal(s), ok = x > 0;
+      el.parentElement.classList.toggle('bad', !ok); if (!ok) bad = true; v[k] = x;
+    });
+    const rlS = $('#vd-rl').value.trim(), rl = rlS ? parseVal(rlS) : Infinity;
+    flag('#vd-rl', !rlS || rl > 0); if (rlS && !(rl > 0)) bad = true;
+    const msg = $('#vd-msg');
+    const clearOut = t => { $('#vd-lbl').textContent = t; $('#vd-out').textContent = '—'; $('#vd-rows').innerHTML = ''; };
+    if (bad) { msg.textContent = 'Check the values marked in red.'; clearOut('INVALID INPUT'); return; }
+    if (blanks.length > 1) { msg.innerHTML = 'Fill any three values and leave only one empty. Empty now: ' + blanks.map(k => VN[k]).join(', ') + '.'; clearOut('WAITING FOR INPUT'); return; }
+    if (blanks.length === 0) {
+      const calc = v.vin * par(v.r2, rl) / (v.r1 + par(v.r2, rl)), diff = (v.vout - calc) / calc * 100;
+      msg.innerHTML = 'All four are filled. Press ✕ on the one you want solved.<br>Check: Vin, R1, R2 give Vout = <b>' + fmt(calc, 'V') + '</b> (your Vout is ' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + '% off).';
+      vdShow(v, null, rl); return;
+    }
+    const k = blanks[0]; let res = NaN, err = '';
+    if (k === 'vout') res = v.vin * par(v.r2, rl) / (v.r1 + par(v.r2, rl));
+    else if (k === 'vin') res = v.vout * (v.r1 + par(v.r2, rl)) / par(v.r2, rl);
+    else if (v.vout >= v.vin) err = 'Vout must be lower than Vin for a resistor divider.';
+    else if (k === 'r1') res = par(v.r2, rl) * (v.vin - v.vout) / v.vout;
+    else {
+      const r2e = v.r1 * v.vout / (v.vin - v.vout);
+      if (!isFinite(rl)) res = r2e;
+      else if (rl <= r2e) err = 'The load is too heavy: no R2 can reach this Vout. Use a smaller R1 or remove the load.';
+      else res = r2e * rl / (rl - r2e);
+    }
+    if (err) { msg.textContent = err; clearOut('CANNOT SOLVE'); return; }
+    const el = vf(k);
+    el.placeholder = '= ' + fmt(res, VU[k]) + '  (solved)'; el.parentElement.classList.add('solved');
+    v[k] = res;
+    let extra = '';
+    if (k === 'r1' || k === 'r2') {
+      const e = nearestE24(res), t = Object.assign({}, v); t[k] = e;
+      const ve = t.vin * par(t.r2, rl) / (t.r1 + par(t.r2, rl));
+      extra = '<br>Nearest standard E24: <b>' + fmt(e, 'Ω') + '</b> → Vout = ' + fmt(ve, 'V') + ' &nbsp;<button class="btn ghost sm" type="button" id="vd-use" data-k="' + k + '" data-v="' + e + '">Use E24</button>';
+    }
+    msg.innerHTML = 'Solved <b>' + VN[k] + ' = ' + fmt(res, VU[k]) + '</b>' + extra;
+    vdShow(v, k, rl);
+  }
+  const vd = $('#tool-vd');
+  vd.addEventListener('input', vdSolve);
+  vd.addEventListener('click', e => {
+    const c = e.target.closest('[data-clr]');
+    if (c) { vf(c.dataset.clr).value = ''; vdSolve(); return; }
+    const u = e.target.closest('#vd-use');
+    if (u) { vf(u.dataset.k).value = short(+u.dataset.v); vf('vout').value = ''; vdSolve(); return; }
+    if (e.target.closest('#vd-reset')) { VK.forEach(k => { vf(k).value = VDEF[k]; }); $('#vd-rl').value = ''; vdSolve(); }
   });
-  vdCalc();
+  vdSolve();
 
-  /* ---- 3/4/5. Series & parallel (R, L, C) ---- */
-  const SP = {
-    R: { u: 'Ω', name: 'resistor', def: ['1k', '2.2k', '4.7k'] },
-    L: { u: 'H', name: 'inductor', def: ['10u', '22u', '47u'] },
-    C: { u: 'F', name: 'capacitor', def: ['100n', '220n', '1u'] }
-  };
+  /* =================== TOOLS 3-5: SERIES / PARALLEL =================== */
+  const SP = { R: { u: 'Ω', name: 'resistor', def: ['1k', '2.2k', '4.7k'] }, L: { u: 'H', name: 'inductor', def: ['10u', '22u', '47u'] }, C: { u: 'F', name: 'capacitor', def: ['100n', '220n', '1u'] } };
   function spTool(kind) {
     const cfg = SP[kind], el = $('#tool-sp' + kind), vals = cfg.def.slice();
-    const formula = kind === 'C'
-      ? 'Series: 1/C = 1/C1 + 1/C2 + …<br>Parallel: C = C1 + C2 + …'
+    const formula = kind === 'C' ? 'Series: 1/C = 1/C1 + 1/C2 + …<br>Parallel: C = C1 + C2 + …'
       : 'Series: ' + kind + ' = ' + kind + '1 + ' + kind + '2 + …<br>Parallel: 1/' + kind + ' = 1/' + kind + '1 + 1/' + kind + '2 + …';
-    el.innerHTML =
-      '<div class="tool-grid"><div><div class="list"></div>' +
-      '<button class="btn ghost sm" type="button" data-add>+ Add ' + cfg.name + '</button>' +
+    el.innerHTML = '<div class="tool-grid"><div><div class="list"></div><button class="btn ghost sm" type="button" data-add>+ Add ' + cfg.name + '</button>' +
       '<p class="formula">' + formula + (kind === 'L' ? '<br>Assumes no magnetic coupling between the inductors.' : '') + '</p></div>' +
-      '<div class="lcd"><div class="lbl">SERIES TOTAL</div><div class="big" data-o="s">—</div>' +
-      '<div class="lbl">PARALLEL TOTAL</div><div class="big" data-o="p">—</div><div class="rows" data-o="r"></div></div></div>';
+      '<div class="lcd"><div class="lbl">SERIES TOTAL</div><div class="big" data-o="s">—</div><div class="lbl">PARALLEL TOTAL</div><div class="big" data-o="p">—</div><div class="rows" data-o="r"></div></div></div>';
     const listEl = $('.list', el);
     function rows() {
-      listEl.innerHTML = vals.map((v, i) =>
-        '<div class="row"><b>' + kind + (i + 1) + '</b><div class="inp"><input data-i="' + i + '" value="' + esc(v) + '" placeholder="e.g. ' + cfg.def[0] + '" autocomplete="off" spellcheck="false" aria-label="' + kind + (i + 1) + '"><span class="u">' + cfg.u + '</span></div>' +
-        '<button class="x" type="button" data-rm="' + i + '" aria-label="Remove ' + kind + (i + 1) + '">✕</button></div>').join('');
+      listEl.innerHTML = vals.map((v, i) => '<div class="row"><b>' + kind + (i + 1) + '</b><div class="inp"><input data-i="' + i + '" value="' + esc(v) + '" placeholder="e.g. ' + cfg.def[0] +
+        '" autocomplete="off" spellcheck="false" aria-label="' + kind + (i + 1) + '"><span class="u">' + cfg.u + '</span></div><button class="x" type="button" data-rm="' + i + '" aria-label="Remove">✕</button></div>').join('');
       calc();
     }
     function calc() {
       const nums = [];
-      $$('input', listEl).forEach(inp => {
-        const s = inp.value.trim(), v = parseVal(s);
-        inp.parentElement.classList.toggle('bad', !!s && !(v > 0));
-        if (s && v > 0) nums.push(v);
-      });
+      $$('input', listEl).forEach(inp => { const s = inp.value.trim(), v = parseVal(s); inp.parentElement.classList.toggle('bad', !!s && !(v > 0)); if (s && v > 0) nums.push(v); });
       const sum = nums.reduce((a, b) => a + b, 0), inv = nums.reduce((a, b) => a + 1 / b, 0);
-      const ser = kind === 'C' ? (inv ? 1 / inv : NaN) : sum;
-      const par = kind === 'C' ? sum : (inv ? 1 / inv : NaN);
+      const ser = kind === 'C' ? (inv ? 1 / inv : NaN) : sum, prl = kind === 'C' ? sum : (inv ? 1 / inv : NaN);
       $('[data-o=s]', el).textContent = nums.length ? fmt(ser, cfg.u) : '—';
-      $('[data-o=p]', el).textContent = nums.length ? fmt(par, cfg.u) : '—';
+      $('[data-o=p]', el).textContent = nums.length ? fmt(prl, cfg.u) : '—';
       $('[data-o=r]', el).innerHTML = '<div><span>Values used</span>' + nums.length + '</div>' +
         (nums.length ? '<div><span>Smallest</span>' + fmt(Math.min.apply(null, nums), cfg.u) + '</div><div><span>Largest</span>' + fmt(Math.max.apply(null, nums), cfg.u) + '</div>' : '');
     }
@@ -738,44 +778,151 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
   }
   ['R', 'L', 'C'].forEach(spTool);
 
-  /* ---------- EFFECTS ---------- */
+  /* =================== GAME 1: COLOR CODE RUSH =================== */
+  (function quiz() {
+    $('#q-svg').innerHTML = resSVG('gb');
+    paintRes('gb', ['brown', 'black', 'red', 'gold'], 4);
+    const ov = $('#q-overlay'), opts = $('#q-opts'), tEl = $('#q-title'), mEl = $('#q-msg'), btn = $('#q-start');
+    let score = 0, streak = 0, time = 60, best = +(store.get('band-best') || 0), timer = null, answer = '', locked = false, playing = false;
+    const hud = () => { $('#q-score').textContent = score; $('#q-streak').textContent = streak; $('#q-time').textContent = time; $('#q-best').textContent = best; };
+    function question() {
+      const d1 = 1 + Math.floor(Math.random() * 9), d2 = Math.floor(Math.random() * 10);
+      const m = Math.random() < 0.12 ? -1 : Math.floor(Math.random() * 7);
+      const val = (d1 * 10 + d2) * Math.pow(10, m);
+      answer = short(val);
+      paintRes('gb', [COLS[d1][0], COLS[d2][0], m === -1 ? 'gold' : COLS[m][0], 'gold'], 4);
+      const p = Math.pow(10, m);
+      const cands = [val * 10, val / 10, (d2 * 10 + d1) * p, (d1 * 10 + (d2 + 1) % 10) * p, val * 100, ((d1 % 9 + 1) * 10 + d2) * p, val / 100].sort(() => Math.random() - 0.5);
+      const seen = new Set([answer]), choices = [val];
+      for (const c of cands) { if (choices.length >= 4) break; if (!(c >= 0.1)) continue; const s = short(c); if (seen.has(s)) continue; seen.add(s); choices.push(c); }
+      choices.sort(() => Math.random() - 0.5);
+      opts.innerHTML = choices.map(c => '<button type="button" class="q-opt" data-s="' + short(c) + '">' + fmt(c, 'Ω') + '</button>').join('');
+      locked = false;
+    }
+    function end() {
+      playing = false; clearInterval(timer);
+      if (score > best) { best = score; store.set('band-best', best); }
+      hud(); tEl.textContent = "TIME'S UP!"; mEl.textContent = 'You scored ' + score + '. Best: ' + best + '.'; btn.textContent = 'Play again ▶'; ov.hidden = false;
+    }
+    function start() {
+      score = 0; streak = 0; time = 60; playing = true; ov.hidden = true; hud(); question();
+      clearInterval(timer); timer = setInterval(() => { time--; hud(); if (time <= 0) end(); }, 1000);
+    }
+    opts.addEventListener('click', e => {
+      const b = e.target.closest('.q-opt'); if (!b || locked || !playing) return;
+      locked = true;
+      const right = b.dataset.s === answer;
+      if (right) { streak++; score += 10 + Math.min(streak - 1, 10) * 2; b.classList.add('ok'); }
+      else { streak = 0; b.classList.add('bad'); $$('.q-opt', opts).forEach(x => { if (x.dataset.s === answer) x.classList.add('ok'); }); }
+      hud(); setTimeout(() => { if (playing) question(); }, right ? 450 : 1100);
+    });
+    btn.addEventListener('click', start);
+    document.addEventListener('panelchange', e => { if (e.detail !== 'game-quiz' && playing) end(); });
+    hud();
+  })();
+
+  /* =================== GAME 2: TRACE RUNNER =================== */
+  (function snakeGame() {
+    const cv = $('#g-canvas'), g = cv.getContext('2d'), COLS_ = 32, ROWS = 20, CELL = 20, VW = COLS_ * CELL, VH = ROWS * CELL;
+    cv.width = VW * 2; cv.height = VH * 2;
+    const ov = $('#g-overlay'), tEl = $('#g-title'), mEl = $('#g-msg'), btn = $('#g-start');
+    const PARTS = ['R', 'C', 'U', 'D', 'L', 'Q', 'Y', 'J'];
+    const C = { acc: '#4de3ff', metal: '#e9a54b', metal2: '#ffcf8a', board: '#07160f' };
+    let snake, dir, nextDir, food, score = 0, speed = 1, best = +(store.get('trace-best') || 0), state = 'idle', last = 0, acc = 0;
+    const hud = () => { $('#g-score').textContent = score; $('#g-best').textContent = best; $('#g-speed').textContent = speed; };
+    function placeFood() {
+      do { food = { x: 1 + Math.floor(Math.random() * (COLS_ - 2)), y: 1 + Math.floor(Math.random() * (ROWS - 2)) }; }
+      while (snake.some(s => s.x === food.x && s.y === food.y));
+      food.label = PARTS[Math.floor(Math.random() * PARTS.length)] + (1 + Math.floor(Math.random() * 30));
+    }
+    function reset() { snake = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }]; dir = { x: 1, y: 0 }; nextDir = dir; score = 0; speed = 1; placeFood(); hud(); }
+    function over() {
+      state = 'over'; if (score > best) { best = score; store.set('trace-best', best); }
+      hud(); tEl.textContent = 'SHORT CIRCUIT!'; mEl.textContent = 'You routed ' + score + ' component' + (score === 1 ? '' : 's') + '. Try again?'; btn.textContent = 'Retry ▶'; ov.hidden = false;
+    }
+    function step() {
+      dir = nextDir;
+      const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+      if (h.x < 0 || h.y < 0 || h.x >= COLS_ || h.y >= ROWS || snake.some(s => s.x === h.x && s.y === h.y)) { over(); return; }
+      snake.unshift(h);
+      if (h.x === food.x && h.y === food.y) { score++; if (score % 4 === 0) speed++; placeFood(); hud(); } else snake.pop();
+    }
+    function start() { if (state !== 'pause') reset(); state = 'run'; ov.hidden = true; last = performance.now(); acc = 0; cv.focus({ preventScroll: true }); }
+    function pause() { if (state !== 'run') return; state = 'pause'; tEl.textContent = 'PAUSED'; mEl.textContent = 'Your trace is waiting.'; btn.textContent = 'Resume ▶'; ov.hidden = false; }
+    function turn(x, y) { if (state !== 'run') return; if (x === -dir.x && y === -dir.y) return; nextDir = { x: x, y: y }; }
+    function draw(now) {
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      g.fillStyle = C.board; g.fillRect(0, 0, VW, VH);
+      g.fillStyle = 'rgba(255,255,255,.07)';
+      for (let x = 0; x < COLS_; x++) for (let y = 0; y < ROWS; y++) g.fillRect(x * CELL + CELL / 2 - 1, y * CELL + CELL / 2 - 1, 2, 2);
+      const fx = food.x * CELL + CELL / 2, fy = food.y * CELL + CELL / 2, pulse = 1 + Math.sin(now / 180) * 0.12;
+      g.save(); g.translate(fx, fy); g.scale(pulse, pulse); g.shadowColor = C.acc; g.shadowBlur = 16;
+      g.fillStyle = '#111318'; g.fillRect(-8, -6, 16, 12); g.fillStyle = '#cfd6de'; g.fillRect(-11, -4, 3, 8); g.fillRect(8, -4, 3, 8); g.restore();
+      g.fillStyle = C.acc; g.font = '600 9px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.fillText(food.label, fx, fy - 11);
+      g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = C.metal; g.lineWidth = 8; g.shadowColor = C.metal; g.shadowBlur = 8;
+      g.beginPath(); snake.forEach((s, i) => { const px = s.x * CELL + CELL / 2, py = s.y * CELL + CELL / 2; if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.stroke();
+      const ps = snake[Math.floor(now / 60) % snake.length];
+      g.fillStyle = C.acc; g.shadowColor = C.acc; g.shadowBlur = 14; g.beginPath(); g.arc(ps.x * CELL + CELL / 2, ps.y * CELL + CELL / 2, 3.5, 0, 7); g.fill();
+      const h = snake[0], hx = h.x * CELL + CELL / 2, hy = h.y * CELL + CELL / 2;
+      g.fillStyle = C.metal2; g.beginPath(); g.arc(hx, hy, 7, 0, 7); g.fill();
+      g.shadowBlur = 0; g.fillStyle = '#05070d'; g.beginPath(); g.arc(hx, hy, 2.5, 0, 7); g.fill();
+      g.strokeStyle = C.acc; g.globalAlpha = 0.35; g.lineWidth = 2; g.strokeRect(1, 1, VW - 2, VH - 2); g.globalAlpha = 1;
+    }
+    function loop(now) {
+      const dt = now - last; last = now;
+      if (state === 'run') { acc += dt; const iv = Math.max(55, 140 - (speed - 1) * 12); while (acc >= iv && state === 'run') { acc -= iv; step(); } }
+      if (cv.offsetParent !== null) draw(now);
+      requestAnimationFrame(loop);
+    }
+    const DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
+    addEventListener('keydown', e => {
+      if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      const d = DIRS[e.key];
+      if (d && state === 'run') { e.preventDefault(); turn(d[0], d[1]); return; }
+      if ((e.key === ' ' || e.key === 'Enter') && state !== 'run' && document.activeElement === cv) { e.preventDefault(); start(); }
+    });
+    btn.addEventListener('click', start);
+    let tx = 0, ty = 0;
+    cv.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+    cv.addEventListener('touchmove', e => { if (state === 'run') e.preventDefault(); }, { passive: false });
+    cv.addEventListener('touchend', e => {
+      const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) turn(Math.sign(dx), 0); else turn(0, Math.sign(dy));
+    });
+    $$('#game-snake [data-dir]').forEach(b => b.addEventListener('pointerdown', e => {
+      e.preventDefault(); const m = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[b.dataset.dir]; turn(m[0], m[1]);
+    }));
+    new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) pause(); }), { threshold: 0.2 }).observe(cv);
+    addEventListener('blur', pause);
+    document.addEventListener('panelchange', e => { if (e.detail !== 'game-snake') pause(); });
+    reset(); requestAnimationFrame(t => { last = t; loop(t); });
+  })();
+
+  /* =================== PAGE EFFECTS =================== */
   setTimeout(() => $$('.stat .num').forEach(el => {
     const m = /^(\d+)(.*)$/.exec(el.dataset.v || ''); if (!m || reduce) return;
     const n = +m[1], suf = m[2], t0 = performance.now();
-    (function step(now) {
-      const k = Math.min((now - t0) / 1600, 1), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = Math.round(n * e) + suf; if (k < 1) requestAnimationFrame(step);
-    })(t0);
+    (function step(now) { const k = Math.min((now - t0) / 1600, 1), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(n * e) + suf; if (k < 1) requestAnimationFrame(step); })(t0);
   }), 600);
-
   if (fine && !reduce) $$('.tilt').forEach(el => {
     const max = +(el.dataset.max || 9);
     el.addEventListener('pointermove', e => {
       const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      el.style.setProperty('--ry', ((x - .5) * 2 * max).toFixed(2) + 'deg');
-      el.style.setProperty('--rx', ((.5 - y) * 2 * max).toFixed(2) + 'deg');
-      el.style.setProperty('--mx', (x * 100) + '%'); el.style.setProperty('--my', (y * 100) + '%');
-      el.classList.add('active');
+      el.style.setProperty('--ry', ((x - .5) * 2 * max).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 2 * max).toFixed(2) + 'deg');
+      el.style.setProperty('--mx', (x * 100) + '%'); el.style.setProperty('--my', (y * 100) + '%'); el.classList.add('active');
     });
     el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); el.classList.remove('active'); });
   });
-
   const hi = $('.hero-inner');
-  if (fine && !reduce) addEventListener('pointermove', e => {
-    hi.style.setProperty('--hx', (e.clientX / innerWidth - .5).toFixed(3));
-    hi.style.setProperty('--hy', (e.clientY / innerHeight - .5).toFixed(3));
-  });
-
+  if (fine && !reduce) addEventListener('pointermove', e => { hi.style.setProperty('--hx', (e.clientX / innerWidth - .5).toFixed(3)); hi.style.setProperty('--hy', (e.clientY / innerHeight - .5).toFixed(3)); });
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -50px 0px' });
   $$('.reveal').forEach(el => io.observe(el));
-
   const nav = $('#nav'), scrim = $('.scrim');
   const onScroll = () => { nav.classList.toggle('scrolled', scrollY > 30); scrim.style.opacity = (Math.min(scrollY / innerHeight, 1) * .55).toFixed(3); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const navLinks = $$('nav ul a');
-  const so = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
-  }), { rootMargin: '-45% 0px -50% 0px' });
+  const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
   $$('main section[id]').forEach(s => so.observe(s));
 })();
 </script>
@@ -783,7 +930,6 @@ footer{padding:40px 5vw;border-top:1px solid var(--line);background:rgba(5,7,13,
 <!-- 3D circuit board (Three.js) -->
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
 const P = window.PORTFOLIO || {};
 const canvas = document.getElementById('scene');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -794,17 +940,14 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 try { await Promise.race([document.fonts.load('600 80px "JetBrains Mono"'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
-
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x05070d, 0.04);
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
 let seed = 220;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-
 scene.add(new THREE.HemisphereLight(0x9cc4ff, 0x20140a, 1.1));
 const key = new THREE.DirectionalLight(0xffd9a8, 2.4); key.position.set(5, 9, 6); scene.add(key);
 const rim = new THREE.DirectionalLight(0x4de3ff, 1.6); rim.position.set(-7, 3, -6); scene.add(rim);
-
 const board = new THREE.Group(); scene.add(board);
 const W = 8, D = 5.2, T = 0.16, TOP = T / 2;
 const pcb = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), new THREE.MeshStandardMaterial({ color: 0x0b3b2b, roughness: 0.55, metalness: 0.2 }));
@@ -813,13 +956,8 @@ board.add(new THREE.LineSegments(new THREE.EdgesGeometry(pcb.geometry), new THRE
 const copper = new THREE.MeshStandardMaterial({ color: 0xd38b3d, metalness: 0.85, roughness: 0.32, emissive: 0x4a2306, emissiveIntensity: 0.55 });
 const silver = new THREE.MeshStandardMaterial({ color: 0xcfd6de, metalness: 1, roughness: 0.25 });
 const black = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.45, metalness: 0.3 });
-function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-}
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 const chipName = String(P.name || 'Santosh').trim().split(/\s+/)[0].toUpperCase().slice(0, 9);
-
 const chipTop = canvasTex(512, 512, (g, w, h) => {
   g.fillStyle = '#16181e'; g.fillRect(0, 0, w, h);
   g.fillStyle = '#0a0b0e'; g.beginPath(); g.arc(70, 70, 24, 0, Math.PI * 2); g.fill();
@@ -827,27 +965,19 @@ const chipTop = canvasTex(512, 512, (g, w, h) => {
   g.fillStyle = '#b4bdc8'; g.font = '600 80px "JetBrains Mono", monospace'; g.fillText(chipName, w / 2, h / 2 - 18);
   g.fillStyle = '#69727f'; g.font = '400 32px "JetBrains Mono", monospace'; g.fillText('EHW-0220 · REV 26', w / 2, h / 2 + 58);
 });
-const chip = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 1.6),
-  [black, black, new THREE.MeshStandardMaterial({ map: chipTop, roughness: 0.5, metalness: 0.2 }), black, black, black]);
+const chip = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 1.6), [black, black, new THREE.MeshStandardMaterial({ map: chipTop, roughness: 0.5, metalness: 0.2 }), black, black, black]);
 chip.position.y = TOP + 0.11; board.add(chip);
-
 const SIDES = [{ dx: 1, dz: 0 }, { dx: -1, dz: 0 }, { dx: 0, dz: 1 }, { dx: 0, dz: -1 }];
 const pinOffsets = [-0.64, -0.48, -0.32, -0.16, 0, 0.16, 0.32, 0.48, 0.64];
 const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.04, 0.08), silver, pinOffsets.length * 4);
 const dummy = new THREE.Object3D(); let pi = 0;
-for (const s of SIDES) for (const o of pinOffsets) {
-  dummy.position.set(s.dx ? s.dx * 0.88 : o, TOP + 0.03, s.dz ? s.dz * 0.88 : o);
-  dummy.rotation.set(0, s.dz ? Math.PI / 2 : 0, 0);
-  dummy.updateMatrix(); pins.setMatrixAt(pi++, dummy.matrix);
-}
+for (const s of SIDES) for (const o of pinOffsets) { dummy.position.set(s.dx ? s.dx * 0.88 : o, TOP + 0.03, s.dz ? s.dz * 0.88 : o); dummy.rotation.set(0, s.dz ? Math.PI / 2 : 0, 0); dummy.updateMatrix(); pins.setMatrixAt(pi++, dummy.matrix); }
 board.add(pins);
-
 const paths = [];
 for (const s of SIDES) {
   const dir = new THREE.Vector2(s.dx, s.dz), perp = new THREE.Vector2(s.dz ? 1 : 0, s.dx ? 1 : 0);
   for (const k of [-0.64, -0.48, -0.32, 0, 0.32, 0.48, 0.64]) {
-    const a = Math.abs(k), sg = Math.sign(k);
-    const len1 = 0.25 + (0.7 - a) * 0.6, diag = a ? 0.3 + a * 1.2 : 0;
+    const a = Math.abs(k), sg = Math.sign(k), len1 = 0.25 + (0.7 - a) * 0.6, diag = a ? 0.3 + a * 1.2 : 0;
     const p0 = dir.clone().multiplyScalar(1.0).addScaledVector(perp, k);
     const p1 = p0.clone().addScaledVector(dir, len1);
     const p2 = p1.clone().addScaledVector(dir, diag).addScaledVector(perp, sg * diag);
@@ -856,8 +986,7 @@ for (const s of SIDES) {
     paths.push(pts.map(p => new THREE.Vector3(p.x, TOP + 0.007, p.y)));
   }
 }
-const jointGeo = new THREE.CylinderGeometry(0.0275, 0.0275, 0.012, 12);
-const padGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.016, 20);
+const jointGeo = new THREE.CylinderGeometry(0.0275, 0.0275, 0.012, 12), padGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.016, 20);
 for (const pts of paths) {
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
@@ -868,20 +997,15 @@ for (const pts of paths) {
   }
   const pad = new THREE.Mesh(padGeo, copper); pad.position.copy(pts[pts.length - 1]); board.add(pad);
 }
-
-const resBody = new THREE.MeshStandardMaterial({ color: 0x1c1c20, roughness: 0.6 });
-const capBody = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.7 });
+const resBody = new THREE.MeshStandardMaterial({ color: 0x1c1c20, roughness: 0.6 }), capBody = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.7 });
 const smdGeo = new THREE.BoxGeometry(0.3, 0.09, 0.16), endGeo = new THREE.BoxGeometry(0.06, 0.095, 0.165);
 paths.forEach((pts, idx) => {
   const a = pts[pts.length - 2], b = pts[pts.length - 1];
   if (a.distanceTo(b) < 1.2 || idx % 2) return;
-  const g = new THREE.Group();
-  g.add(new THREE.Mesh(smdGeo, idx % 4 ? capBody : resBody));
+  const g = new THREE.Group(); g.add(new THREE.Mesh(smdGeo, idx % 4 ? capBody : resBody));
   for (const sx of [-0.15, 0.15]) { const e = new THREE.Mesh(endGeo, silver); e.position.x = sx; g.add(e); }
-  g.position.lerpVectors(a, b, 0.55); g.position.y = TOP + 0.05;
-  g.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x); board.add(g);
+  g.position.lerpVectors(a, b, 0.55); g.position.y = TOP + 0.05; g.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x); board.add(g);
 });
-
 const canGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.5, 32), canTopGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.01, 32);
 const canMat = new THREE.MeshStandardMaterial({ color: 0x1d3f8f, metalness: 0.4, roughness: 0.35 });
 for (const [x, z] of [[2.9, 2.02], [2.35, 2.02], [-2.9, -2.02], [-2.35, -2.02]]) {
@@ -891,39 +1015,24 @@ for (const [x, z] of [[2.9, 2.02], [2.35, 2.02], [-2.9, -2.02], [-2.35, -2.02]])
 function soic(x, z) {
   const g = new THREE.Group();
   const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.14, 0.44), black); b.position.y = 0.07; g.add(b);
-  for (let i = 0; i < 4; i++) for (const sz of [-1, 1]) {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.14), silver); p.position.set(-0.3 + i * 0.2, 0.02, sz * 0.27); g.add(p);
-  }
+  for (let i = 0; i < 4; i++) for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.14), silver); p.position.set(-0.3 + i * 0.2, 0.02, sz * 0.27); g.add(p); }
   g.position.set(x, TOP, z); board.add(g);
 }
 soic(2.9, -2.0); soic(-2.6, 2.0);
-
-const xtal = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.22), silver);
-xtal.position.set(1.5, TOP + 0.07, -1.5); xtal.rotation.y = Math.PI / 4; board.add(xtal);
-const reg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.3), black);
-reg.position.set(-1.5, TOP + 0.06, -1.5); reg.rotation.y = -Math.PI / 4; board.add(reg);
+const xtal = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.22), silver); xtal.position.set(1.5, TOP + 0.07, -1.5); xtal.rotation.y = Math.PI / 4; board.add(xtal);
+const reg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.3), black); reg.position.set(-1.5, TOP + 0.06, -1.5); reg.rotation.y = -Math.PI / 4; board.add(reg);
 const ledMat = new THREE.MeshStandardMaterial({ color: 0x2ee59d, emissive: 0x2ee59d, emissiveIntensity: 2 });
 const ledMat2 = new THREE.MeshStandardMaterial({ color: 0x4de3ff, emissive: 0x4de3ff, emissiveIntensity: 2 });
 const led1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.12), ledMat); led1.position.set(-1.5, TOP + 0.05, 1.5); led1.rotation.y = Math.PI / 4; board.add(led1);
 const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.12), ledMat2); led2.position.set(1.5, TOP + 0.05, 1.5); led2.rotation.y = -Math.PI / 4; board.add(led2);
-
 for (const [x, z] of [[-3.7, -2.3], [3.7, -2.3], [-3.7, 2.3], [3.7, 2.3]]) {
   const r = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 8, 24), copper); r.rotation.x = Math.PI / 2; r.position.set(x, TOP + 0.005, z); board.add(r);
   const h = new THREE.Mesh(new THREE.CircleGeometry(0.1, 20), new THREE.MeshBasicMaterial({ color: 0x020304 })); h.rotation.x = -Math.PI / 2; h.position.set(x, TOP + 0.007, z); board.add(h);
 }
-const silk = canvasTex(1024, 110, (g, w, h) => {
-  g.fillStyle = 'rgba(235,240,245,.9)'; g.font = '600 54px "JetBrains Mono", monospace'; g.textBaseline = 'middle';
-  g.fillText(String(P.name || 'SANTOSH SWAIN').toUpperCase() + ' · REV 26', 8, h / 2);
-});
+const silk = canvasTex(1024, 110, (g, w, h) => { g.fillStyle = 'rgba(235,240,245,.9)'; g.font = '600 54px "JetBrains Mono", monospace'; g.textBaseline = 'middle'; g.fillText(String(P.name || 'SANTOSH SWAIN').toUpperCase() + ' · REV 26', 8, h / 2); });
 const label = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.16), new THREE.MeshBasicMaterial({ map: silk, transparent: true, depthWrite: false }));
 label.rotation.x = -Math.PI / 2; label.position.set(-2.6, TOP + 0.003, 2.44); board.add(label);
-
-const glowTex = canvasTex(64, 64, g => {
-  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.2, 'rgba(140,245,255,.95)');
-  gr.addColorStop(.5, 'rgba(77,227,255,.35)'); gr.addColorStop(1, 'rgba(77,227,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-});
+const glowTex = canvasTex(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.2, 'rgba(140,245,255,.95)'); gr.addColorStop(.5, 'rgba(77,227,255,.35)'); gr.addColorStop(1, 'rgba(77,227,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
 const pulseMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 const pulses = paths.map(pts => {
   const lens = [0]; for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + pts[i].distanceTo(pts[i - 1]));
@@ -931,33 +1040,22 @@ const pulses = paths.map(pts => {
   const total = lens[lens.length - 1];
   return { s, pts, lens, total, d: rand() * total, v: 0.6 + rand() * 0.9 };
 });
-function along(p, out) {
-  let i = 1; while (i < p.lens.length - 1 && p.lens[i] < p.d) i++;
-  const t = (p.d - p.lens[i - 1]) / ((p.lens[i] - p.lens[i - 1]) || 1);
-  out.lerpVectors(p.pts[i - 1], p.pts[i], Math.min(Math.max(t, 0), 1)); out.y += 0.03;
-}
+function along(p, out) { let i = 1; while (i < p.lens.length - 1 && p.lens[i] < p.d) i++; const t = (p.d - p.lens[i - 1]) / ((p.lens[i] - p.lens[i - 1]) || 1); out.lerpVectors(p.pts[i - 1], p.pts[i], Math.min(Math.max(t, 0), 1)); out.y += 0.03; }
 const glow = new THREE.PointLight(0x4de3ff, 4, 7, 2); glow.position.set(0, 1.2, 0); board.add(glow);
-
 const N = 700, pos = new Float32Array(N * 3);
 for (let i = 0; i < N; i++) { pos[i * 3] = (rand() - .5) * 34; pos[i * 3 + 1] = (rand() - .5) * 16 + 2; pos[i * 3 + 2] = (rand() - .5) * 30 - 4; }
 const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x7fdcff, size: 0.05, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
 scene.add(dust);
-const grid = new THREE.GridHelper(80, 80, 0x1f4a6e, 0x10243a);
-grid.position.y = -2.6; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
-
+const grid = new THREE.GridHelper(80, 80, 0x1f4a6e, 0x10243a); grid.position.y = -2.6; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
 let baseX = 2.4, baseY = 0, baseS = 1;
 function layout() {
   const w = innerWidth, h = innerHeight, mobile = w < 860;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  baseX = mobile ? 0 : (w < 1200 ? 2.0 : 2.5);
-  baseY = mobile ? -1.7 : 0;
-  baseS = mobile ? 0.78 : 1;
-  camera.position.set(0, mobile ? 6.5 : 5.6, mobile ? 13.5 : 11);
-  camera.lookAt(0, 0, 0);
+  baseX = mobile ? 0 : (w < 1200 ? 2.0 : 2.5); baseY = mobile ? -1.7 : 0; baseS = mobile ? 0.78 : 1;
+  camera.position.set(0, mobile ? 6.5 : 5.6, mobile ? 13.5 : 11); camera.lookAt(0, 0, 0);
 }
 addEventListener('resize', layout); layout();
-
 const mouse = { x: 0, y: 0 }, sm = { x: 0, y: 0 };
 addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
 const clock = new THREE.Clock(), tmp = new THREE.Vector3();
@@ -965,26 +1063,22 @@ let spin = 0;
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   sm.x += (mouse.x - sm.x) * 0.05; sm.y += (mouse.y - sm.y) * 0.05;
-  const p = Math.min(scrollY / innerHeight, 1.5);
-  const intro = 1 - Math.pow(1 - Math.min(t / 1.8, 1), 3);
+  const p = Math.min(scrollY / innerHeight, 1.5), intro = 1 - Math.pow(1 - Math.min(t / 1.8, 1), 3);
   if (!reduce) spin += dt * 0.12;
   board.scale.setScalar(baseS * (0.7 + 0.3 * intro));
   board.rotation.set(0.42 + sm.y * 0.15 - p * 0.2, -0.45 + Math.sin(spin) * 0.3 + sm.x * 0.35 + p * 1.1, 0);
   board.position.set(baseX * (1 - Math.min(p, 1) * 0.6), baseY - (1 - intro) * 2 + Math.sin(t * 0.8) * 0.08 + p * 0.5, -p * 2);
   glow.position.set(Math.sin(t * 0.7) * 2.5, 1.2, Math.cos(t * 0.5) * 1.6);
-  ledMat.emissiveIntensity = 1.6 + Math.sin(t * 4) * 1.2;
-  ledMat2.emissiveIntensity = 1.6 + Math.sin(t * 2.7 + 1) * 1.2;
+  ledMat.emissiveIntensity = 1.6 + Math.sin(t * 4) * 1.2; ledMat2.emissiveIntensity = 1.6 + Math.sin(t * 2.7 + 1) * 1.2;
   const flow = t > 0.8 ? 1 : 0;
   for (const pl of pulses) {
-    pl.d += dt * pl.v * 1.6 * flow;
-    if (pl.d > pl.total) pl.d = 0;
+    pl.d += dt * pl.v * 1.6 * flow; if (pl.d > pl.total) pl.d = 0;
     along(pl, tmp); pl.s.position.copy(tmp);
-    const edgeFade = Math.min(pl.d / 0.3, (pl.total - pl.d) / 0.3, 1);
-    pl.s.scale.setScalar(0.34 * Math.max(edgeFade, 0.05) * flow + 0.0001);
+    const fade = Math.min(pl.d / 0.3, (pl.total - pl.d) / 0.3, 1);
+    pl.s.scale.setScalar(0.34 * Math.max(fade, 0.05) * flow + 0.0001);
   }
   dust.rotation.y = t * 0.015;
-  renderer.render(scene, camera);
-  requestAnimationFrame(tick);
+  renderer.render(scene, camera); requestAnimationFrame(tick);
 }
 document.body.classList.add('webgl-ready');
 requestAnimationFrame(tick);
